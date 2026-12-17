@@ -1,16 +1,17 @@
 {
+  "id": "/fleet-park-pro/",
   "name": "parking-location",
   "short_name": "parking-location",
   "description": "Enterprise Vehicle Parking & Live GPS Location Tracker",
-  "start_url": "./index.html",
-  "scope": "./",
+  "start_url": "/fleet-park-pro/index.html",
+  "scope": "/fleet-park-pro/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
   "icons": [
     {
-      "src": "https://flaticon.com",
+      "src": "https://wikimedia.org",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
