@@ -11,7 +11,7 @@
   "theme_color": "#0f172a",
   "icons": [
     {
-      "src": "https://wikimedia.org",
+      "src": "./icon.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
