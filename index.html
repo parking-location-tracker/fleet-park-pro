@@ -26,6 +26,7 @@
     header { background: var(--card); padding: 16px 20px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; }
     header h1 { font-size: 1.15rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px; }
     .badge { background: var(--primary); font-size: 0.7rem; padding: 2px 8px; border-radius: 12px; }
+    .loc-badge { background: #f59e0b; color: #0f172a; font-size: 0.75rem; font-weight: 800; padding: 2px 8px; border-radius: 6px; margin-left: 6px; vertical-align: middle; }
     .container { max-width: 900px; margin: 0 auto; padding: 16px; }
     .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px; background: var(--card); padding: 6px; border-radius: 12px; border: 1px solid var(--border); }
     .tab-btn { background: transparent; border: none; color: var(--muted); padding: 10px 6px; border-radius: 8px; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: 0.2s; }
@@ -33,9 +34,11 @@
     .tab-content { display: none; }
     .tab-content.active { display: block; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 500px) { .form-row { grid-template-columns: 1fr; gap: 0; } }
     .form-group { margin-bottom: 15px; }
     label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
-    input[type="text"] { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); background: #0f172a; color: #fff; font-size: 1rem; outline: none; }
+    input[type="text"] { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); background: #0f172a; color: #fff; font-size: 1rem; outline: none; text-transform: uppercase; }
     input[type="text"]:focus { border-color: var(--primary); }
     .btn { width: 100%; padding: 14px; border: none; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.2s; }
     .btn-primary { background: var(--primary); color: #fff; }
@@ -52,7 +55,7 @@
     .v-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; display: flex; gap: 14px; align-items: center; }
     .v-thumb { width: 75px; height: 75px; border-radius: 8px; object-fit: cover; background: #0f172a; flex-shrink: 0; cursor: pointer; }
     .v-info { flex: 1; min-width: 0; }
-    .v-num { font-size: 1.1rem; font-weight: 700; color: #fff; margin-bottom: 4px; }
+    .v-num { font-size: 1.1rem; font-weight: 700; color: #fff; margin-bottom: 4px; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
     .v-meta { font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; }
     .nav-btn { display: inline-flex; align-items: center; gap: 6px; background: var(--success); color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; }
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 999; justify-content: center; align-items: center; padding: 20px; }
@@ -76,14 +79,22 @@
 
   <div id="tab-park" class="tab-content active">
     <div class="card">
-      <div class="form-group">
-        <label>Vehicle Number *</label>
-        <input type="text" id="vehicleNo" placeholder="e.g. AUH-12345 or DXB-A-1234 & LOCATION CODE e.g  WEB " autocomplete="off" />
+      <div class="form-row">
+        <div class="form-group">
+          <label>Vehicle Number *</label>
+          <input type="text" id="vehicleNo" placeholder="e.g. AUH-12345" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label>Location Code *</label>
+          <input type="text" id="locationCode" placeholder="e.g. WEB / YARD-A" autocomplete="off" />
+        </div>
       </div>
+
       <div class="form-group">
         <label>Staff Name / ID</label>
         <input type="text" id="staffName" placeholder="Enter your name or ID" />
       </div>
+
       <div class="form-group">
         <label>Live GPS Accuracy (100% Exact Spot)</label>
         <div class="gps-box">
@@ -91,11 +102,12 @@
           <button type="button" onclick="getExactGPS()" style="background:var(--primary);border:none;color:#fff;padding:5px 10px;border-radius:6px;font-size:0.75rem;cursor:pointer;">Re-lock GPS</button>
         </div>
       </div>
+
       <div class="form-group">
         <label>Take Parking Photo (Camera) *</label>
         <div class="camera-box" onclick="document.getElementById('cameraInput').click()">
           <div>📷 Tap to Open Camera & Capture Photo</div>
-          <small style="color:var(--muted);">Date & Time will be stamped automatically</small>
+          <small style="color:var(--muted);">Date, Time & Location Code will be stamped</small>
           <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="processImage(event)" />
           <img id="previewImg" alt="Preview" />
         </div>
@@ -107,7 +119,7 @@
   <div id="tab-find" class="tab-content">
     <div class="search-bar">
       <span class="search-icon">🔍</span>
-      <input type="text" id="searchCurrent" placeholder="Search Vehicle Number..." onkeyup="filterCurrent()" />
+      <input type="text" id="searchCurrent" placeholder="Search Vehicle Number or Location Code..." onkeyup="filterCurrent()" />
     </div>
     <div id="currentCount" style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;"></div>
     <div id="currentList"><div class="loader">Loading latest vehicle locations...</div></div>
@@ -116,7 +128,7 @@
   <div id="tab-history" class="tab-content">
     <div class="search-bar">
       <span class="search-icon">🔍</span>
-      <input type="text" id="searchHistory" placeholder="Search 30-Day Audit History..." onkeyup="filterHistory()" />
+      <input type="text" id="searchHistory" placeholder="Search Vehicle No or Location Code..." onkeyup="filterHistory()" />
     </div>
     <div style="font-size:0.8rem;color:#f59e0b;margin-bottom:10px;">ℹ️ Records older than 30 days are automatically deleted.</div>
     <div id="historyList"><div class="loader">Loading 30-day audit records...</div></div>
@@ -180,12 +192,13 @@
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
         const nowStr = new Date().toLocaleString();
+        const locCode = document.getElementById("locationCode").value.trim().toUpperCase() || "N/A";
         const gpsText = currentCoords ? (currentCoords.lat + "," + currentCoords.lng) : "Locked";
-        ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
-        ctx.fillRect(0, canvas.height - 32, canvas.width, 32);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
+        ctx.fillRect(0, canvas.height - 34, canvas.width, 34);
         ctx.fillStyle = "#00ff88";
-        ctx.font = "bold 14px sans-serif";
-        ctx.fillText("📅 " + nowStr + " | GPS: " + gpsText, 10, canvas.height - 11);
+        ctx.font = "bold 13px sans-serif";
+        ctx.fillText("📅 " + nowStr + " | LOC: " + locCode + " | GPS: " + gpsText, 10, canvas.height - 12);
 
         compressedBase64 = canvas.toDataURL("image/jpeg", 0.55);
         const preview = document.getElementById("previewImg");
@@ -198,10 +211,12 @@
   }
 
   async function saveParkingData() {
-    const vehicleNo = document.getElementById("vehicleNo").value.trim();
-    const staffName = document.getElementById("staffName").value.trim() || "Staff";
+    const vehicleNo = document.getElementById("vehicleNo").value.trim().toUpperCase();
+    const locationCode = document.getElementById("locationCode").value.trim().toUpperCase();
+    const staffName = document.getElementById("staffName").value.trim().toUpperCase() || "STAFF";
 
     if (!vehicleNo) return alert("Please enter the Vehicle Number!");
+    if (!locationCode) return alert("Please enter the Location Code (e.g. WEB)!");
     if (!currentCoords) return alert("Waiting for GPS lock. Please tap 'Re-lock GPS' and allow location.");
     if (!compressedBase64) return alert("Please take a photo of the parked vehicle!");
 
@@ -209,12 +224,15 @@
     btn.disabled = true;
     btn.innerText = "⏳ Updating location...";
 
+    // Combine Staff Name & Location Code cleanly without needing Sheet column changes
+    const combinedStaffAndLoc = staffName + " | LOC: " + locationCode;
+
     try {
       const response = await fetch(API_URL, {
         method: "POST",
         body: JSON.stringify({
           vehicleNo: vehicleNo,
-          user: staffName,
+          user: combinedStaffAndLoc,
           lat: currentCoords.lat,
           lng: currentCoords.lng,
           photoBase64: compressedBase64
@@ -222,8 +240,9 @@
       });
       const result = await response.json();
       if (result.status === "success") {
-        alert("✅ Vehicle location updated successfully!");
+        alert("✅ Vehicle " + vehicleNo + " (" + locationCode + ") updated successfully!");
         document.getElementById("vehicleNo").value = "";
+        document.getElementById("locationCode").value = "";
         document.getElementById("previewImg").style.display = "none";
         document.getElementById("cameraInput").value = "";
         compressedBase64 = "";
@@ -250,6 +269,15 @@
     return "https://www.google." + "com/maps/dir/?api=1&destination=" + lat + "," + lng + "&travelmode=walking";
   }
 
+  function parseStaffAndLoc(parkedByStr) {
+    const str = (parkedByStr || "Staff").toString();
+    if (str.includes("| LOC:")) {
+      const parts = str.split("| LOC:");
+      return { staff: parts[0].trim(), loc: parts[1].trim() };
+    }
+    return { staff: str, loc: "" };
+  }
+
   async function loadCurrentVehicles() {
     try {
       const res = await fetch(API_URL + "?type=current");
@@ -271,14 +299,16 @@
       const imgTag = v.Photo_URL ? '<img src="' + v.Photo_URL + '" class="v-thumb" onclick="openImg(\'' + v.Photo_URL + '\')" />' : '<div class="v-thumb"></div>';
       const navUrl = buildNavUrl(v.Latitude, v.Longitude);
       const cleanDate = formatCleanDate(v.Date_Time);
-      return '<div class="v-card">' + imgTag + '<div class="v-info"><div class="v-num">' + v.Vehicle_No + '</div><div class="v-meta">🕒 ' + cleanDate + ' • 👤 ' + v.Parked_By + '</div><a href="' + navUrl + '" target="_blank" rel="noopener noreferrer" class="nav-btn">🧭 Navigate to Vehicle</a></div></div>';
+      const info = parseStaffAndLoc(v.Parked_By);
+      const locBadge = info.loc ? '<span class="loc-badge">📍 ' + info.loc + '</span>' : '';
+      return '<div class="v-card">' + imgTag + '<div class="v-info"><div class="v-num">' + v.Vehicle_No + locBadge + '</div><div class="v-meta">🕒 ' + cleanDate + ' • 👤 ' + info.staff + '</div><a href="' + navUrl + '" target="_blank" rel="noopener noreferrer" class="nav-btn">🧭 Navigate to Vehicle</a></div></div>';
     }).join("");
   }
 
   function filterCurrent() {
     const q = document.getElementById("searchCurrent").value.toUpperCase();
     const filtered = allCurrentVehicles.filter(function(v) {
-      return v.Vehicle_No.toString().toUpperCase().includes(q);
+      return v.Vehicle_No.toString().toUpperCase().includes(q) || (v.Parked_By && v.Parked_By.toString().toUpperCase().includes(q));
     });
     renderCurrent(filtered);
   }
@@ -303,14 +333,16 @@
       const imgTag = v.Photo_URL ? '<img src="' + v.Photo_URL + '" class="v-thumb" onclick="openImg(\'' + v.Photo_URL + '\')" />' : '<div class="v-thumb"></div>';
       const navUrl = buildNavUrl(v.Latitude, v.Longitude);
       const cleanDate = formatCleanDate(v.Date_Time);
-      return '<div class="v-card">' + imgTag + '<div class="v-info"><div class="v-num">' + v.Vehicle_No + '</div><div class="v-meta">🕒 ' + cleanDate + ' • 👤 ' + v.Parked_By + '</div><a href="' + navUrl + '" target="_blank" rel="noopener noreferrer" class="nav-btn" style="background:#3b82f6;">🧭 Navigate to Past Spot</a></div></div>';
+      const info = parseStaffAndLoc(v.Parked_By);
+      const locBadge = info.loc ? '<span class="loc-badge">📍 ' + info.loc + '</span>' : '';
+      return '<div class="v-card">' + imgTag + '<div class="v-info"><div class="v-num">' + v.Vehicle_No + locBadge + '</div><div class="v-meta">🕒 ' + cleanDate + ' • 👤 ' + info.staff + '</div><a href="' + navUrl + '" target="_blank" rel="noopener noreferrer" class="nav-btn" style="background:#3b82f6;">🧭 Navigate to Past Spot</a></div></div>';
     }).join("");
   }
 
   function filterHistory() {
     const q = document.getElementById("searchHistory").value.toUpperCase();
     const filtered = allHistoryRecords.filter(function(v) {
-      return v.Vehicle_No.toString().toUpperCase().includes(q);
+      return v.Vehicle_No.toString().toUpperCase().includes(q) || (v.Parked_By && v.Parked_By.toString().toUpperCase().includes(q));
     });
     renderHistory(filtered);
   }
