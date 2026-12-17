@@ -28,8 +28,8 @@
     .badge { background: var(--primary); font-size: 0.7rem; padding: 2px 8px; border-radius: 12px; }
     .loc-badge { background: #f59e0b; color: #0f172a; font-size: 0.75rem; font-weight: 800; padding: 2px 8px; border-radius: 6px; margin-left: 6px; vertical-align: middle; }
     .container { max-width: 900px; margin: 0 auto; padding: 16px; }
-    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px; background: var(--card); padding: 6px; border-radius: 12px; border: 1px solid var(--border); }
-    .tab-btn { background: transparent; border: none; color: var(--muted); padding: 10px 6px; border-radius: 8px; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: 0.2s; }
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 20px; background: var(--card); padding: 6px; border-radius: 12px; border: 1px solid var(--border); }
+    .tab-btn { background: transparent; border: none; color: var(--muted); padding: 10px 4px; border-radius: 8px; font-weight: 600; font-size: 0.78rem; cursor: pointer; transition: 0.2s; }
     .tab-btn.active { background: var(--primary); color: #fff; }
     .tab-content { display: none; }
     .tab-content.active { display: block; }
@@ -38,11 +38,13 @@
     @media (max-width: 500px) { .form-row { grid-template-columns: 1fr; gap: 0; } }
     .form-group { margin-bottom: 15px; }
     label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
-    input[type="text"] { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); background: #0f172a; color: #fff; font-size: 1rem; outline: none; text-transform: uppercase; }
-    input[type="text"]:focus { border-color: var(--primary); }
+    input[type="text"], input[type="password"] { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); background: #0f172a; color: #fff; font-size: 1rem; outline: none; }
+    input[type="text"] { text-transform: uppercase; }
+    input:focus { border-color: var(--primary); }
     .btn { width: 100%; padding: 14px; border: none; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.2s; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-hover); }
+    .btn-danger { background: var(--danger); color: #fff; }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .gps-box { background: #0f172a; border: 1px solid var(--border); padding: 12px; border-radius: 10px; font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center; }
     .gps-ok { color: var(--success); font-weight: 600; }
@@ -72,9 +74,10 @@
 
 <div class="container">
   <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('park', this)">📍 Park Vehicle</button>
-    <button class="tab-btn" onclick="switchTab('find', this)">🔍 Find Vehicle</button>
-    <button class="tab-btn" onclick="switchTab('history', this)">📜 30-Day Audit</button>
+    <button class="tab-btn active" onclick="switchTab('park', this)">📍 Park</button>
+    <button class="tab-btn" onclick="switchTab('find', this)">🔍 Find</button>
+    <button class="tab-btn" onclick="switchTab('history', this)">📜 30-Day</button>
+    <button class="tab-btn" onclick="switchTab('admin', this)">⚙️ Admin</button>
   </div>
 
   <div id="tab-park" class="tab-content active">
@@ -132,6 +135,20 @@
     </div>
     <div style="font-size:0.8rem;color:#f59e0b;margin-bottom:10px;">ℹ️ Records older than 30 days are automatically deleted.</div>
     <div id="historyList"><div class="loader">Loading 30-day audit records...</div></div>
+  </div>
+
+  <div id="tab-admin" class="tab-content">
+    <div class="card" style="border-color: var(--danger);">
+      <h3 style="margin-bottom: 8px; color: #fff;">⚠️ Handover Data Reset (Admin Only)</h3>
+      <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 16px;">
+        Use this option before handing over the system to clear all old test entries from both Current Locations and 30-Day Audit History. This action cannot be undone.
+      </p>
+      <div class="form-group">
+        <label>Enter Admin Password *</label>
+        <input type="password" id="adminPass" placeholder="Enter Admin Password" />
+      </div>
+      <button id="clearBtn" class="btn btn-danger" onclick="clearAllTestData()">🗑️ Clear All Test Data</button>
+    </div>
   </div>
 </div>
 
@@ -224,7 +241,6 @@
     btn.disabled = true;
     btn.innerText = "⏳ Updating location...";
 
-    // Combine Staff Name & Location Code cleanly without needing Sheet column changes
     const combinedStaffAndLoc = staffName + " | LOC: " + locationCode;
 
     try {
@@ -255,6 +271,44 @@
     } finally {
       btn.disabled = false;
       btn.innerText = "✅ Save Parking Location";
+    }
+  }
+  async function clearAllTestData() {
+    const pass = document.getElementById("adminPass").value.trim();
+    if (!pass) return alert("Please enter the Admin Password!");
+
+    if (!confirm("⚠️ Are you sure you want to permanently delete ALL test records from the database?")) {
+      return;
+    }
+
+    const btn = document.getElementById("clearBtn");
+    btn.disabled = true;
+    btn.innerText = "⏳ Clearing database...";
+
+    try {
+      const response = await fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "clear_all",
+          password: pass
+        })
+      });
+      const result = await response.json();
+      if (result.status === "success") {
+        alert("✅ " + result.message);
+        document.getElementById("adminPass").value = "";
+        allCurrentVehicles = [];
+        allHistoryRecords = [];
+        renderCurrent([]);
+        renderHistory([]);
+      } else {
+        alert("❌ " + result.message);
+      }
+    } catch (err) {
+      alert("Network error! Please try again.");
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "🗑️ Clear All Test Data";
     }
   }
 
