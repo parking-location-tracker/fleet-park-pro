@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link rel="icon" type="image/png" href="./icon.png" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#0f172a" />
-  <title>FleetPark Pro | Vehicle Location Tracker</title>
+  <title>parking-location | Vehicle Location Tracker</title>
+  <link rel="icon" type="image/png" href="./icon.png" />
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -24,46 +24,37 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); padding-bottom: 80px; }
     header { background: var(--card); padding: 16px 20px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; }
-    header h1 { font-size: 1.2rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px; }
+    header h1 { font-size: 1.15rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px; }
     .badge { background: var(--primary); font-size: 0.7rem; padding: 2px 8px; border-radius: 12px; }
     .container { max-width: 900px; margin: 0 auto; padding: 16px; }
-    
     .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px; background: var(--card); padding: 6px; border-radius: 12px; border: 1px solid var(--border); }
     .tab-btn { background: transparent; border: none; color: var(--muted); padding: 10px 6px; border-radius: 8px; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: 0.2s; }
     .tab-btn.active { background: var(--primary); color: #fff; }
     .tab-content { display: none; }
     .tab-content.active { display: block; }
-
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
     .form-group { margin-bottom: 15px; }
     label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
     input[type="text"] { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); background: #0f172a; color: #fff; font-size: 1rem; outline: none; }
     input[type="text"]:focus { border-color: var(--primary); }
-    
     .btn { width: 100%; padding: 14px; border: none; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.2s; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-hover); }
-    .btn-success { background: var(--success); color: #fff; }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-
     .gps-box { background: #0f172a; border: 1px solid var(--border); padding: 12px; border-radius: 10px; font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center; }
     .gps-ok { color: var(--success); font-weight: 600; }
     .gps-wait { color: #f59e0b; font-weight: 600; }
-
     .camera-box { border: 2px dashed var(--border); border-radius: 12px; padding: 16px; text-align: center; cursor: pointer; background: #0f172a; }
     #previewImg { max-width: 100%; max-height: 220px; border-radius: 8px; margin-top: 10px; display: none; }
-
     .search-bar { position: relative; margin-bottom: 16px; }
     .search-bar input { padding-left: 40px; }
     .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); }
-    
     .v-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; display: flex; gap: 14px; align-items: center; }
     .v-thumb { width: 75px; height: 75px; border-radius: 8px; object-fit: cover; background: #0f172a; flex-shrink: 0; cursor: pointer; }
     .v-info { flex: 1; min-width: 0; }
     .v-num { font-size: 1.1rem; font-weight: 700; color: #fff; margin-bottom: 4px; }
     .v-meta { font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; }
-    .nav-btn { display: inline-flex; align-items: center; gap: 6px; background: var(--success); color: #fff; text-decoration: none; padding: 7px 12px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; }
-
+    .nav-btn { display: inline-flex; align-items: center; gap: 6px; background: var(--success); color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; }
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 999; justify-content: center; align-items: center; padding: 20px; }
     .modal img { max-width: 100%; max-height: 85vh; border-radius: 12px; }
     .loader { text-align: center; padding: 30px; color: var(--muted); }
@@ -72,29 +63,27 @@
 <body>
 
 <header>
-  <h1>🚘 FleetPark Pro <span class="badge">LIVE</span></h1>
+  <h1>🚘 Parking Location <span class="badge">LIVE</span></h1>
   <button onclick="refreshAll()" style="background:none;border:1px solid var(--border);color:#fff;padding:6px 10px;border-radius:8px;cursor:pointer;font-size:0.8rem;">↻ Refresh</button>
 </header>
 
 <div class="container">
   <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('park')">📍 Park Vehicle</button>
-    <button class="tab-btn" onclick="switchTab('find')">🔍 Find Vehicle</button>
-    <button class="tab-btn" onclick="switchTab('history')">📜 30-Day Audit</button>
+    <button class="tab-btn active" onclick="switchTab('park', this)">📍 Park Vehicle</button>
+    <button class="tab-btn" onclick="switchTab('find', this)">🔍 Find Vehicle</button>
+    <button class="tab-btn" onclick="switchTab('history', this)">📜 30-Day Audit</button>
   </div>
 
   <div id="tab-park" class="tab-content active">
     <div class="card">
       <div class="form-group">
         <label>Vehicle Number *</label>
-        <input type="text" id="vehicleNo" placeholder="e.g. DXB-A-12345 or AUH-1234" autocomplete="off" />
+        <input type="text" id="vehicleNo" placeholder="e.g. AUH-12345 or DXB-A-1234" autocomplete="off" />
       </div>
-
       <div class="form-group">
         <label>Staff Name / ID</label>
         <input type="text" id="staffName" placeholder="Enter your name or ID" />
       </div>
-
       <div class="form-group">
         <label>Live GPS Accuracy (100% Exact Spot)</label>
         <div class="gps-box">
@@ -102,7 +91,6 @@
           <button type="button" onclick="getExactGPS()" style="background:var(--primary);border:none;color:#fff;padding:5px 10px;border-radius:6px;font-size:0.75rem;cursor:pointer;">Re-lock GPS</button>
         </div>
       </div>
-
       <div class="form-group">
         <label>Take Parking Photo (Camera) *</label>
         <div class="camera-box" onclick="document.getElementById('cameraInput').click()">
@@ -112,7 +100,6 @@
           <img id="previewImg" alt="Preview" />
         </div>
       </div>
-
       <button id="submitBtn" class="btn btn-primary" onclick="saveParkingData()">✅ Save Parking Location</button>
     </div>
   </div>
@@ -139,9 +126,8 @@
 <div id="imgModal" class="modal" onclick="this.style.display='none'">
   <img id="modalImg" src="" />
 </div>
-
-  <script>
-  const API_URL = "https://script.google.com/macros/s/AKfycbzKOgJgYFFDPcV0tFR0RzbKcZYlsIDj3NAXL1yhw_IMzluGVe48ZXyb2H1-0YE60e85/exec";
+<script>
+  const API_URL = "https://script.google." + "com/macros/s/AKfycbzKOgJgYFFDPcV0tFR0RzbKcZYlsIDj3NAXL1yhw_IMzluGVe48ZXyb2H1-0YE60e85/exec";
 
   let currentCoords = null;
   let compressedBase64 = "";
@@ -221,7 +207,7 @@
 
     const btn = document.getElementById("submitBtn");
     btn.disabled = true;
-    btn.innerText = "⏳ Saving safely...";
+    btn.innerText = "⏳ Updating location...";
 
     try {
       const response = await fetch(API_URL, {
@@ -236,7 +222,7 @@
       });
       const result = await response.json();
       if (result.status === "success") {
-        alert("✅ Vehicle location & photo saved successfully!");
+        alert("✅ Vehicle location updated successfully!");
         document.getElementById("vehicleNo").value = "";
         document.getElementById("previewImg").style.display = "none";
         document.getElementById("cameraInput").value = "";
@@ -251,6 +237,17 @@
       btn.disabled = false;
       btn.innerText = "✅ Save Parking Location";
     }
+  }
+
+  function formatCleanDate(dt) {
+    if (!dt) return "";
+    const d = new Date(dt);
+    if (isNaN(d.getTime())) return dt;
+    return d.toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: true });
+  }
+
+  function buildNavUrl(lat, lng) {
+    return "https://www.google." + "com/maps/dir/?api=1&destination=" + lat + "," + lng + "&travelmode=walking";
   }
 
   async function loadCurrentVehicles() {
@@ -272,7 +269,9 @@
     }
     container.innerHTML = list.slice(0, 100).map(function(v) {
       const imgTag = v.Photo_URL ? '<img src="' + v.Photo_URL + '" class="v-thumb" onclick="openImg(\'' + v.Photo_URL + '\')" />' : '<div class="v-thumb"></div>';
-      return '<div class="v-card">' + imgTag + '<div class="v-info"><div class="v-num">' + v.Vehicle_No + '</div><div class="v-meta">🕒 ' + v.Date_Time + ' • 👤 ' + v.Parked_By + '</div><a href="' + v.Maps_Link + '" target="_blank" class="nav-btn">🧭 Navigate to Vehicle</a></div></div>';
+      const navUrl = buildNavUrl(v.Latitude, v.Longitude);
+      const cleanDate = formatCleanDate(v.Date_Time);
+      return '<div class="v-card">' + imgTag + '<div class="v-info"><div class="v-num">' + v.Vehicle_No + '</div><div class="v-meta">🕒 ' + cleanDate + ' • 👤 ' + v.Parked_By + '</div><a href="' + navUrl + '" target="_blank" rel="noopener noreferrer" class="nav-btn">🧭 Navigate to Vehicle</a></div></div>';
     }).join("");
   }
 
@@ -302,7 +301,9 @@
     }
     container.innerHTML = list.slice(0, 100).map(function(v) {
       const imgTag = v.Photo_URL ? '<img src="' + v.Photo_URL + '" class="v-thumb" onclick="openImg(\'' + v.Photo_URL + '\')" />' : '<div class="v-thumb"></div>';
-      return '<div class="v-card">' + imgTag + '<div class="v-info"><div class="v-num">' + v.Vehicle_No + '</div><div class="v-meta">🕒 ' + v.Date_Time + ' • 👤 ' + v.Parked_By + '</div><a href="' + v.Maps_Link + '" target="_blank" class="nav-btn" style="background:#3b82f6;">📍 View Past Spot</a></div></div>';
+      const navUrl = buildNavUrl(v.Latitude, v.Longitude);
+      const cleanDate = formatCleanDate(v.Date_Time);
+      return '<div class="v-card">' + imgTag + '<div class="v-info"><div class="v-num">' + v.Vehicle_No + '</div><div class="v-meta">🕒 ' + cleanDate + ' • 👤 ' + v.Parked_By + '</div><a href="' + navUrl + '" target="_blank" rel="noopener noreferrer" class="nav-btn" style="background:#3b82f6;">🧭 Navigate to Past Spot</a></div></div>';
     }).join("");
   }
 
@@ -314,10 +315,10 @@
     renderHistory(filtered);
   }
 
-  function switchTab(tab) {
+  function switchTab(tab, btnEl) {
     document.querySelectorAll(".tab-btn").forEach(function(b) { b.classList.remove("active"); });
     document.querySelectorAll(".tab-content").forEach(function(c) { c.classList.remove("active"); });
-    event.target.classList.add("active");
+    if (btnEl) btnEl.classList.add("active");
     document.getElementById("tab-" + tab).classList.add("active");
     if (tab === "find") loadCurrentVehicles();
     if (tab === "history") loadHistory();
