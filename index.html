@@ -176,7 +176,7 @@
         <label>Take Parking Photo (Camera) *</label>
         <div class="camera-box" onclick="document.getElementById('cameraInput').click()">
           <div>📷 Tap to Capture Vehicle Photo</div>
-          <small style="color:var(--muted);">Works offline too — auto-syncs when online</small>
+          <small style="color:var(--muted);">Ultra-fast ~18KB compression • Works offline too</small>
           <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="processImage(event)" />
           <img id="previewImg" alt="Preview" />
         </div>
@@ -408,6 +408,12 @@
         }
         lastPingCoords = { lat: latNum, lng: lngNum };
 
+        let devId = localStorage.getItem("fleet_device_id");
+        if (!devId) {
+          devId = "DEV-" + Math.random().toString(36).substring(2, 10).toUpperCase();
+          localStorage.setItem("fleet_device_id", devId);
+        }
+
         const hr = new Date().getHours();
         const drv = localStorage.getItem("fleet_driver_name");
         if (hr >= 8 && hr < 21 && drv && navigator.onLine) {
@@ -416,6 +422,7 @@
             body: JSON.stringify({
               action: "ping_gps",
               driver: drv,
+              deviceId: devId,
               lat: currentCoords.lat,
               lng: currentCoords.lng,
               status: moveStatus
@@ -518,7 +525,7 @@
       const img = new Image();
       img.onload = function() {
         const canvas = document.createElement("canvas");
-        const maxWidth = 500;
+        const maxWidth = 360;
         canvas.width = maxWidth;
         canvas.height = img.height * (maxWidth / img.width);
         const ctx = canvas.getContext("2d");
@@ -526,13 +533,13 @@
 
         const nowStr = new Date().toLocaleString();
         const locCode = document.getElementById("locationCode").value.trim().toUpperCase() || "N/A";
-        ctx.fillStyle = "rgba(0,0,0,0.75)";
-        ctx.fillRect(0, canvas.height - 30, canvas.width, 30);
+        ctx.fillStyle = "rgba(0,0,0,0.78)";
+        ctx.fillRect(0, canvas.height - 26, canvas.width, 26);
         ctx.fillStyle = "#00ff88";
-        ctx.font = "bold 11px sans-serif";
-        ctx.fillText("📅 " + nowStr + " | " + (selectedPark || "") + " (" + locCode + ")", 8, canvas.height - 10);
+        ctx.font = "bold 10px sans-serif";
+        ctx.fillText(nowStr + " | " + (selectedPark || "") + " (" + locCode + ")", 6, canvas.height - 8);
 
-        compressedBase64 = canvas.toDataURL("image/jpeg", 0.5);
+        compressedBase64 = canvas.toDataURL("image/jpeg", 0.42);
         const prev = document.getElementById("previewImg");
         prev.src = compressedBase64;
         prev.style.display = "block";
@@ -645,6 +652,7 @@
       btn.innerText = origText;
     }
   }
+
   function unlockManagerTab() {
     const pass = document.getElementById("mgrPassInput").value.trim();
     if (!pass) return alert("Enter Manager Password!");
@@ -712,7 +720,6 @@
       if (!isAutoRefresh) alert("Failed to load live GPS!");
     }
   }
-
   function getLocalDateYMD(dtInput) {
     const d = dtInput ? new Date(dtInput) : new Date();
     if (isNaN(d.getTime())) return "";
@@ -755,6 +762,7 @@
     a.download = "vehicle_parking_time_table_" + targetYMD + ".csv";
     a.click();
   }
+
   async function clearAllTestData() {
     const pass = document.getElementById("adminPass").value.trim();
     if (!pass) return alert("Please enter Admin Password!");
@@ -781,7 +789,6 @@
       btn.innerText = "🗑️ Clear All Test Data";
     }
   }
-
   function formatCleanDate(dt) {
     if (!dt) return "";
     const d = new Date(dt);
