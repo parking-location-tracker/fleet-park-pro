@@ -236,6 +236,8 @@
 
       <div class="card" style="border-color:var(--danger);">
         <h4 style="color:var(--danger);margin-bottom:8px;">⚠️ Admin Handover Data Reset</h4>
+        <button id="clearActiveBtn" class="btn btn-warning" style="margin-top:10px;" onclick="clearActiveRadarOnly()">🧹 Clear Active Driver List & Logout Device</button>
+
         <div class="form-group">
           <input type="password" id="adminPass" placeholder="Enter Admin Password" />
         </div>
@@ -762,23 +764,47 @@
     a.download = "vehicle_parking_time_table_" + targetYMD + ".csv";
     a.click();
   }
+  async function clearActiveRadarOnly() {
+    const pass = document.getElementById("adminPass").value.trim();
+    if (!pass) return alert("Please enter Admin Password!");
+    if (!confirm("Clear Active Driver Radar & logout this device for handover?")) return;
+    const btn = document.getElementById("clearActiveBtn");
+    btn.disabled = true;
+    btn.innerText = "⏳ Clearing Active List...";
+    try {
+      const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "clear_active_radar", password: pass }) });
+      const result = await res.json();
+      alert(result.message);
+      if (result.status === "success") {
+        localStorage.removeItem("fleet_driver_name");
+        localStorage.removeItem("fleet_device_id");
+        document.getElementById("tripDriverName").value = "";
+        document.getElementById("staffName").value = "";
+        document.getElementById("adminPass").value = "";
+        loadLiveDriverGPS(false);
+      }
+    } catch (e) { alert("Network error!"); } finally {
+      btn.disabled = false;
+      btn.innerText = "🧹 Clear Active Driver List & Logout Device";
+    }
+  }
 
   async function clearAllTestData() {
     const pass = document.getElementById("adminPass").value.trim();
     if (!pass) return alert("Please enter Admin Password!");
-    if (!confirm("⚠️ Permanently delete ALL test records from all 4 sheets?")) return;
+    if (!confirm("⚠️ Permanently delete ALL test records & logout this device for handover?")) return;
     const btn = document.getElementById("clearBtn");
     btn.disabled = true;
-    btn.innerText = "⏳ Clearing...";
+    btn.innerText = "⏳ Clearing All Data...";
     try {
       const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "clear_all", password: pass }) });
       const result = await res.json();
       alert(result.message);
       if (result.status === "success") {
+        localStorage.clear();
+        document.getElementById("tripDriverName").value = "";
+        document.getElementById("staffName").value = "";
         document.getElementById("adminPass").value = "";
-        localStorage.removeItem("cache_current_vehicles");
-        localStorage.removeItem("cache_history_records");
-        localStorage.removeItem("cache_active_trips");
         allCurrentVehicles = [];
         allHistoryRecords = [];
         refreshAll();
@@ -789,6 +815,8 @@
       btn.innerText = "🗑️ Clear All Test Data";
     }
   }
+
+  
   function formatCleanDate(dt) {
     if (!dt) return "";
     const d = new Date(dt);
