@@ -22,13 +22,11 @@
     .badge { background: var(--primary); font-size: 0.68rem; padding: 2px 8px; border-radius: 12px; }
     .offline-banner { background: #b45309; color: #fff; text-align: center; padding: 6px; font-size: 0.78rem; font-weight: 700; display: none; }
     .container { max-width: 900px; margin: 0 auto; padding: 14px; }
-    
     .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 16px; background: var(--card); padding: 5px; border-radius: 12px; border: 1px solid var(--border); }
-    .tab-btn { background: transparent; border: none; color: var(--muted); padding: 9px 2px; border-radius: 8px; font-weight: 600; font-size: 0.72rem; cursor: pointer; transition: 0.2s; }
+    .tab-btn { background: transparent; border: none; color: var(--muted); padding: 9px 2px; border-radius: 8px; font-weight: 600; font-size: 0.72rem; cursor: pointer; transition: 0.15s; }
     .tab-btn.active { background: var(--primary); color: #fff; }
     .tab-content { display: none; }
     .tab-content.active { display: block; }
-
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 500px) { .form-row { grid-template-columns: 1fr; gap: 0; } }
@@ -37,50 +35,44 @@
     input[type="text"], input[type="password"] { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: #0f172a; color: #fff; font-size: 0.95rem; outline: none; }
     input[type="text"] { text-transform: uppercase; }
     input:focus { border-color: var(--primary); }
-
     .custom-select { position: relative; }
     .select-trigger { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: #0f172a; color: #fff; font-size: 0.95rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
     .select-options { display: none; position: absolute; top: 105%; left: 0; right: 0; background: #1e293b; border: 1px solid var(--primary); border-radius: 10px; z-index: 500; max-height: 280px; overflow-y: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.6); }
     .select-option { padding: 11px 14px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
     .select-option:hover { background: #334155; }
     .select-option.selected { background: rgba(59, 130, 246, 0.25); color: #60a5fa; font-weight: 700; }
-
-    .btn { width: 100%; padding: 13px; border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.2s; }
+    .btn { width: 100%; padding: 13px; border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.15s; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-warning { background: var(--warning); color: #0f172a; }
     .btn-success { background: var(--success); color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-
     .gps-box { background: #0f172a; border: 1px solid var(--border); padding: 10px 12px; border-radius: 10px; font-size: 0.8rem; display: flex; justify-content: space-between; align-items: center; }
     .gps-ok { color: var(--success); font-weight: 600; }
     .gps-wait { color: var(--warning); font-weight: 600; }
-
     .camera-box { border: 2px dashed var(--border); border-radius: 12px; padding: 14px; text-align: center; cursor: pointer; background: #0f172a; }
     #previewImg { max-width: 100%; max-height: 200px; border-radius: 8px; margin-top: 10px; display: none; }
-
     .search-bar { position: relative; margin-bottom: 14px; }
     .search-bar input { padding-left: 38px; }
     .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); }
-
-    .v-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; display: flex; gap: 12px; align-items: center; }
-    .v-thumb { width: 70px; height: 70px; border-radius: 8px; object-fit: cover; background: #0f172a; flex-shrink: 0; cursor: pointer; }
+    .v-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; gap: 10px; align-items: center; }
     .v-info { flex: 1; min-width: 0; }
-    .v-num { font-size: 1.05rem; font-weight: 700; color: #fff; margin-bottom: 4px; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+    .v-num { font-size: 1.05rem; font-weight: 700; color: #fff; margin-bottom: 4px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
     .v-meta { font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; line-height: 1.4; }
-    .nav-btn { display: inline-flex; align-items: center; gap: 6px; background: var(--success); color: #fff; text-decoration: none; padding: 7px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; }
+    .action-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-btn { display: inline-flex; align-items: center; gap: 5px; background: var(--success); color: #fff; text-decoration: none; padding: 7px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; border: none; cursor: pointer; }
+    .photo-btn { background: #3b82f6; }
     .trip-pill { background: rgba(245, 158, 11, 0.15); border: 1px solid var(--warning); color: var(--warning); padding: 10px 12px; border-radius: 10px; font-size: 0.82rem; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
-
     #liveMap { height: 350px; width: 100%; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 14px; z-index: 1; background: #0f172a; }
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 2000; justify-content: center; align-items: center; padding: 20px; }
-    .modal img { max-width: 100%; max-height: 85vh; border-radius: 12px; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 2000; justify-content: center; align-items: center; padding: 20px; flex-direction: column; gap: 12px; }
+    .modal img { max-width: 100%; max-height: 80vh; border-radius: 12px; }
     .loader { text-align: center; padding: 25px; color: var(--muted); font-size: 0.9rem; }
   </style>
 </head>
 <body>
 <div id="offlineBanner" class="offline-banner">📡 Offline Mode: Saving locally & will auto-sync when online!</div>
 <header>
-  <h1>🚘 Parking Location <span class="badge" id="netBadge">ONLINE</span></h1>
+  <h1>🚘 Parking Location <span class="badge" id="netBadge">FAST LIVE</span></h1>
   <button onclick="refreshAll()" style="background:none;border:1px solid var(--border);color:#fff;padding:6px 10px;border-radius:8px;cursor:pointer;font-size:0.78rem;">↻ Sync</button>
 </header>
 
@@ -93,7 +85,6 @@
     <button class="tab-btn" onclick="switchTab('manager', this)">🛡️ Manager</button>
   </div>
 
-  <!-- TAB 1: PICKUP LOCATION (START TIMER) -->
   <div id="tab-trip" class="tab-content active">
     <div class="card">
       <h3 style="margin-bottom:12px;font-size:1rem;color:var(--warning);">▶️ Pickup Location (Start Out Timer)</h3>
@@ -131,11 +122,9 @@
 
     <div class="card">
       <h4 style="margin-bottom:10px;font-size:0.9rem;color:var(--muted);">Active Vehicles On Road (Running Timers)</h4>
-      <div id="activeTripsList"><div class="loader">Checking active trips...</div></div>
+      <div id="activeTripsList"><div class="loader">Loading active trips...</div></div>
     </div>
   </div>
-
-  <!-- TAB 2: PARK LOCATION (STOP TIMER) -->
   <div id="tab-park" class="tab-content">
     <div class="card">
       <div class="form-row">
@@ -195,7 +184,6 @@
     </div>
   </div>
 
-  <!-- TAB 3: FIND VEHICLE -->
   <div id="tab-find" class="tab-content">
     <div class="search-bar">
       <span class="search-icon">🔍</span>
@@ -205,7 +193,6 @@
     <div id="currentList"><div class="loader">Loading latest vehicle locations...</div></div>
   </div>
 
-  <!-- TAB 4: 30-DAY AUDIT -->
   <div id="tab-history" class="tab-content">
     <div class="form-row" style="margin-bottom:12px;">
       <button class="btn btn-success" onclick="downloadReportCSV('today')">📥 Today Time CSV</button>
@@ -218,7 +205,6 @@
     <div id="historyList"><div class="loader">Loading 30-day audit records...</div></div>
   </div>
 
-  <!-- TAB 5: MANAGER LIVE MAP & ADMIN -->
   <div id="tab-manager" class="tab-content">
     <div id="mgrLoginBox" class="card">
       <h3 style="margin-bottom:8px;font-size:1rem;">🛡️ Manager Live Driver GPS Map (8 AM - 9 PM)</h3>
@@ -259,9 +245,9 @@
 </div>
 
 <div id="imgModal" class="modal" onclick="this.style.display='none'">
+  <div id="modalStatus" style="color:#fff;font-weight:700;"></div>
   <img id="modalImg" src="" />
 </div>
-
 <script>
   (function loadLeaflet() {
     var link = document.createElement("link");
@@ -279,8 +265,8 @@
   let compressedBase64 = "";
   let selectedPickup = "";
   let selectedPark = "";
-  let allCurrentVehicles = [];
-  let allHistoryRecords = [];
+  let allCurrentVehicles = JSON.parse(localStorage.getItem("cache_current_vehicles") || "[]");
+  let allHistoryRecords = JSON.parse(localStorage.getItem("cache_history_records") || "[]");
   let savedMgrPass = "";
   let leafletMap = null;
   let mapMarkers = [];
@@ -300,12 +286,12 @@
       banner.style.display = "block";
       banner.innerText = !navigator.onLine 
         ? "📡 Offline Mode: Saving locally (" + queue.length + " pending sync)" 
-        : "🔄 Syncing " + queue.length + " offline record(s) to server...";
+        : "🔄 Syncing " + queue.length + " offline record(s)...";
       badge.innerText = !navigator.onLine ? "OFFLINE" : "SYNCING";
       badge.style.background = "#f59e0b";
     } else {
       banner.style.display = "none";
-      badge.innerText = "ONLINE";
+      badge.innerText = "FAST LIVE";
       badge.style.background = "#3b82f6";
     }
   }
@@ -335,10 +321,7 @@
     }
     localStorage.setItem("fleet_offline_queue", JSON.stringify(remaining));
     updateNetworkUI();
-    if (remaining.length === 0) {
-      loadActiveTrips();
-      loadCurrentVehicles();
-    }
+    if (remaining.length === 0) refreshAll();
   }
 
   window.addEventListener("online", function() { updateNetworkUI(); processOfflineQueue(); });
@@ -382,7 +365,7 @@
     const statusEl = document.getElementById("gpsStatus");
     if (!silentPing) {
       statusEl.className = "gps-wait";
-      statusEl.innerText = "📡 Locking exact GPS coordinates...";
+      statusEl.innerText = "📡 Locking fast GPS...";
     }
     if (!navigator.geolocation) return;
 
@@ -414,10 +397,10 @@
       function() {
         if (!silentPing) {
           statusEl.className = "gps-wait";
-          statusEl.innerText = "⚠️ Please enable Location / GPS permission!";
+          statusEl.innerText = "⚠️ Enable Location / GPS!";
         }
       },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 5000 }
     );
   }
 
@@ -426,7 +409,7 @@
     const driver = document.getElementById("tripDriverName").value.trim().toUpperCase();
 
     if (!vNo) return alert("Please enter Vehicle Number!");
-    if (!selectedPickup) return alert("Please select Pickup Location with tick mark!");
+    if (!selectedPickup) return alert("Please select Pickup Location!");
     if (!driver) return alert("Please enter Driver Name!");
     saveDriverLocal(driver);
 
@@ -441,14 +424,14 @@
 
     if (!navigator.onLine) {
       queueOfflinePayload(payload);
-      alert("📡 Offline: Pickup Time locked locally! Will auto-sync when online.");
+      alert("📡 Offline: Pickup locked locally!");
       document.getElementById("tripVehicleNo").value = "";
       return;
     }
 
     const btn = document.getElementById("startTripBtn");
     btn.disabled = true;
-    btn.innerText = "⏳ Locking Pickup Time...";
+    btn.innerText = "⏳ Locking Pickup...";
 
     try {
       const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
@@ -462,7 +445,7 @@
       }
     } catch (e) {
       queueOfflinePayload(payload);
-      alert("📡 Network weak: Pickup saved offline & will auto-sync!");
+      alert("📡 Saved offline & will auto-sync!");
       document.getElementById("tripVehicleNo").value = "";
     } finally {
       btn.disabled = false;
@@ -471,19 +454,26 @@
   }
 
   async function loadActiveTrips() {
+    const cached = JSON.parse(localStorage.getItem("cache_active_trips") || "[]");
+    if (cached.length) renderActiveTrips(cached);
     if (!navigator.onLine) return;
     try {
       const res = await fetch(API_URL + "?type=active_trips&t=" + Date.now());
       const trips = await res.json();
-      const box = document.getElementById("activeTripsList");
-      if (!trips.length) {
-        box.innerHTML = "<div class='loader'>No active trips currently running.</div>";
-        return;
-      }
-      box.innerHTML = trips.map(function(t) {
-        return '<div class="trip-pill"><div><b>' + t.Vehicle_No + '</b> (From: ' + t.Start_From + ')<br><small>Driver: ' + t.Driver_Name + ' • Out: ' + formatCleanDate(t.Start_Time) + '</small></div><button onclick="quickFillEnd(\'' + t.Vehicle_No + '\')" style="background:var(--warning);color:#000;border:none;padding:6px 10px;border-radius:6px;font-weight:700;cursor:pointer;">Park Now ➔</button></div>';
-      }).join("");
+      localStorage.setItem("cache_active_trips", JSON.stringify(trips));
+      renderActiveTrips(trips);
     } catch (e) {}
+  }
+
+  function renderActiveTrips(trips) {
+    const box = document.getElementById("activeTripsList");
+    if (!trips.length) {
+      box.innerHTML = "<div class='loader'>No active trips running.</div>";
+      return;
+    }
+    box.innerHTML = trips.map(function(t) {
+      return '<div class="trip-pill"><div><b>' + t.Vehicle_No + '</b> (From: ' + t.Start_From + ')<br><small>Driver: ' + t.Driver_Name + ' • Out: ' + formatCleanDate(t.Start_Time) + '</small></div><button onclick="quickFillEnd(\'' + t.Vehicle_No + '\')" style="background:var(--warning);color:#000;border:none;padding:6px 10px;border-radius:6px;font-weight:700;cursor:pointer;">Park Now ➔</button></div>';
+    }).join("");
   }
 
   function quickFillEnd(vNo) {
@@ -499,7 +489,7 @@
       const img = new Image();
       img.onload = function() {
         const canvas = document.createElement("canvas");
-        const maxWidth = 600;
+        const maxWidth = 500;
         canvas.width = maxWidth;
         canvas.height = img.height * (maxWidth / img.width);
         const ctx = canvas.getContext("2d");
@@ -508,12 +498,12 @@
         const nowStr = new Date().toLocaleString();
         const locCode = document.getElementById("locationCode").value.trim().toUpperCase() || "N/A";
         ctx.fillStyle = "rgba(0,0,0,0.75)";
-        ctx.fillRect(0, canvas.height - 34, canvas.width, 34);
+        ctx.fillRect(0, canvas.height - 30, canvas.width, 30);
         ctx.fillStyle = "#00ff88";
-        ctx.font = "bold 12px sans-serif";
-        ctx.fillText("📅 " + nowStr + " | " + (selectedPark || "") + " (" + locCode + ")", 8, canvas.height - 12);
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillText("📅 " + nowStr + " | " + (selectedPark || "") + " (" + locCode + ")", 8, canvas.height - 10);
 
-        compressedBase64 = canvas.toDataURL("image/jpeg", 0.55);
+        compressedBase64 = canvas.toDataURL("image/jpeg", 0.5);
         const prev = document.getElementById("previewImg");
         prev.src = compressedBase64;
         prev.style.display = "block";
@@ -529,7 +519,7 @@
 
     if (!vehicleNo) return alert("Please enter Vehicle Number!");
     if (!locCode) return alert("Please enter Location Code!");
-    if (!selectedPark) return alert("Please select Park Location with tick mark!");
+    if (!selectedPark) return alert("Please select Park Location!");
     if (!driver) return alert("Please enter Driver Name!");
     if (!currentCoords) return alert("Waiting for GPS lock. Tap 'Re-lock'!");
     if (!compressedBase64) return alert("Please capture vehicle photo!");
@@ -547,44 +537,63 @@
 
     if (!navigator.onLine) {
       queueOfflinePayload(payload);
-      alert("📡 Offline: Park Location & Stop Time saved locally! Will auto-sync when online.");
-      document.getElementById("vehicleNo").value = "";
-      document.getElementById("locationCode").value = "";
-      document.getElementById("previewImg").style.display = "none";
-      document.getElementById("cameraInput").value = "";
-      compressedBase64 = "";
+      alert("📡 Offline: Saved locally & will auto-sync!");
+      resetParkForm();
       return;
     }
 
     const btn = document.getElementById("submitBtn");
     btn.disabled = true;
-    btn.innerText = "⏳ Calculating Time & Saving...";
+    btn.innerText = "⏳ Saving Fast...";
 
     try {
       const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
       const result = await res.json();
       if (result.status === "success") {
         alert("✅ " + result.message);
-        document.getElementById("vehicleNo").value = "";
-        document.getElementById("locationCode").value = "";
-        document.getElementById("previewImg").style.display = "none";
-        document.getElementById("cameraInput").value = "";
-        compressedBase64 = "";
-        loadCurrentVehicles();
-        loadActiveTrips();
+        resetParkForm();
+        refreshAll();
       } else {
         alert("Error: " + result.message);
       }
     } catch (e) {
       queueOfflinePayload(payload);
-      alert("📡 Network weak: Saved offline & will auto-sync when online!");
-      document.getElementById("vehicleNo").value = "";
-      document.getElementById("locationCode").value = "";
-      document.getElementById("previewImg").style.display = "none";
-      compressedBase64 = "";
+      alert("📡 Saved offline & will auto-sync!");
+      resetParkForm();
     } finally {
       btn.disabled = false;
       btn.innerText = "⏹️ STOP & SAVE PARK LOCATION";
+    }
+  }
+
+  function resetParkForm() {
+    document.getElementById("vehicleNo").value = "";
+    document.getElementById("locationCode").value = "";
+    document.getElementById("previewImg").style.display = "none";
+    document.getElementById("cameraInput").value = "";
+    compressedBase64 = "";
+  }
+
+  async function viewVehiclePhoto(vNo) {
+    const modal = document.getElementById("imgModal");
+    const status = document.getElementById("modalStatus");
+    const img = document.getElementById("modalImg");
+    img.style.display = "none";
+    status.innerText = "⏳ Loading Photo for " + vNo + "...";
+    modal.style.display = "flex";
+
+    try {
+      const res = await fetch(API_URL + "?type=photo&vNo=" + encodeURIComponent(vNo));
+      const data = await res.json();
+      if (data.photo) {
+        status.innerText = "🚘 " + vNo;
+        img.src = data.photo;
+        img.style.display = "block";
+      } else {
+        status.innerText = "No photo available.";
+      }
+    } catch (e) {
+      status.innerText = "Failed to load photo.";
     }
   }
 
@@ -592,7 +601,7 @@
     const btn = dayType === "today" ? document.getElementById("emailTodayBtn") : document.getElementById("emailYestBtn");
     const origText = btn.innerText;
     btn.disabled = true;
-    btn.innerText = "⏳ Sending Email...";
+    btn.innerText = "⏳ Sending...";
     try {
       const res = await fetch(API_URL, {
         method: "POST",
@@ -627,7 +636,7 @@
           leafletMap = L.map("liveMap").setView([24.4539, 54.3773], 11);
           L.tileLayer("https://{s}.tile.openstreetmap." + "org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(leafletMap);
         }
-        setTimeout(function() { leafletMap.invalidateSize(); }, 300);
+        setTimeout(function() { leafletMap.invalidateSize(); }, 150);
         mapMarkers.forEach(function(m) { leafletMap.removeLayer(m); });
         mapMarkers = [];
       }
@@ -661,7 +670,7 @@
   }
 
   function downloadReportCSV(dayType) {
-    if (!allHistoryRecords.length) return alert("No records loaded yet. Please wait 2 seconds.");
+    if (!allHistoryRecords.length) return alert("No records loaded yet.");
     const refDate = dayType === "yesterday" ? new Date(Date.now() - 86400000) : new Date();
     const targetYMD = getLocalDateYMD(refDate);
 
@@ -703,13 +712,16 @@
     if (!confirm("⚠️ Permanently delete ALL test records from all 4 sheets?")) return;
     const btn = document.getElementById("clearBtn");
     btn.disabled = true;
-    btn.innerText = "⏳ Clearing all sheets...";
+    btn.innerText = "⏳ Clearing...";
     try {
       const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "clear_all", password: pass }) });
       const result = await res.json();
       alert(result.message);
       if (result.status === "success") {
         document.getElementById("adminPass").value = "";
+        localStorage.removeItem("cache_current_vehicles");
+        localStorage.removeItem("cache_history_records");
+        localStorage.removeItem("cache_active_trips");
         allCurrentVehicles = [];
         allHistoryRecords = [];
         refreshAll();
@@ -732,16 +744,20 @@
   }
 
   async function loadCurrentVehicles() {
+    if (allCurrentVehicles.length) renderVehicles(allCurrentVehicles, "currentList", "currentCount");
     if (!navigator.onLine) return;
     const res = await fetch(API_URL + "?type=current&t=" + Date.now());
     allCurrentVehicles = await res.json();
+    localStorage.setItem("cache_current_vehicles", JSON.stringify(allCurrentVehicles));
     renderVehicles(allCurrentVehicles, "currentList", "currentCount");
   }
 
   async function loadHistory() {
+    if (allHistoryRecords.length) renderVehicles(allHistoryRecords, "historyList");
     if (!navigator.onLine) return;
     const res = await fetch(API_URL + "?type=history&t=" + Date.now());
     allHistoryRecords = await res.json();
+    localStorage.setItem("cache_history_records", JSON.stringify(allHistoryRecords));
     renderVehicles(allHistoryRecords, "historyList");
   }
 
@@ -750,8 +766,8 @@
     const box = document.getElementById(containerId);
     if (!list.length) { box.innerHTML = "<div class='loader'>No records found.</div>"; return; }
     box.innerHTML = list.slice(0, 100).map(function(v) {
-      const img = v.Photo_URL ? '<img src="' + v.Photo_URL + '" class="v-thumb" onclick="openImg(\'' + v.Photo_URL + '\')" />' : '<div class="v-thumb"></div>';
-      return '<div class="v-card">' + img + '<div class="v-info"><div class="v-num">' + v.Vehicle_No + '</div><div class="v-meta">🕒 ' + formatCleanDate(v.Date_Time) + '<br>📋 ' + v.Parked_By + '</div><a href="' + buildNavUrl(v.Latitude, v.Longitude) + '" target="_blank" class="nav-btn">🧭 Navigate</a></div></div>';
+      const photoBtn = v.Has_Photo ? '<button onclick="viewVehiclePhoto(\'' + v.Vehicle_No + '\')" class="nav-btn photo-btn">📷 View Photo</button>' : '';
+      return '<div class="v-card"><div class="v-info"><div class="v-num">' + v.Vehicle_No + '</div><div class="v-meta">🕒 ' + formatCleanDate(v.Date_Time) + '<br>📋 ' + v.Parked_By + '</div><div class="action-row"><a href="' + buildNavUrl(v.Latitude, v.Longitude) + '" target="_blank" class="nav-btn">🧭 Navigate</a>' + photoBtn + '</div></div></div>';
     }).join("");
   }
 
@@ -775,8 +791,12 @@
     if (tab === "history") loadHistory();
   }
 
-  function openImg(src) { document.getElementById("modalImg").src = src; document.getElementById("imgModal").style.display = "flex"; }
-  function refreshAll() { updateNetworkUI(); processOfflineQueue(); getExactGPS(false); loadActiveTrips(); loadCurrentVehicles(); }
+  function refreshAll() {
+    updateNetworkUI();
+    processOfflineQueue();
+    getExactGPS(false);
+    Promise.all([loadActiveTrips(), loadCurrentVehicles()]);
+  }
 
   window.onload = function() {
     const savedDrv = localStorage.getItem("fleet_driver_name") || "";
@@ -785,7 +805,7 @@
     updateNetworkUI();
     processOfflineQueue();
     getExactGPS(false);
-    loadActiveTrips();
+    Promise.all([loadActiveTrips(), loadCurrentVehicles(), loadHistory()]);
     setInterval(function() { getExactGPS(true); processOfflineQueue(); }, 30000);
   };
 </script>
