@@ -408,7 +408,7 @@
     }
   }
 
-  function getExactGPS(silentPing) {
+    function getExactGPS(silentPing) {
     const statusEl = document.getElementById("gpsStatus");
     if (!silentPing && statusEl) {
       statusEl.className = "gps-wait";
@@ -418,7 +418,6 @@
 
     navigator.geolocation.getCurrentPosition(
       function(pos) {
-        document.getElementById("gpsTamperLock").style.display = "none";
         const latNum = pos.coords.latitude;
         const lngNum = pos.coords.longitude;
         currentCoords = {
@@ -467,10 +466,6 @@
         }
       },
       function() {
-        const hr = new Date().getHours();
-        if (hr >= 8 && hr < 21 && localStorage.getItem("fleet_gps_agreed")) {
-          document.getElementById("gpsTamperLock").style.display = "flex";
-        }
         if (!silentPing && statusEl) {
           statusEl.className = "gps-wait";
           statusEl.innerText = "⚠️ Enable Location / GPS!";
