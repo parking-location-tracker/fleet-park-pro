@@ -63,7 +63,8 @@
     .nav-btn { display: inline-flex; align-items: center; gap: 5px; background: var(--success); color: #fff; text-decoration: none; padding: 7px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; border: none; cursor: pointer; }
     .photo-btn { background: #3b82f6; }
     .trip-pill { background: rgba(245, 158, 11, 0.15); border: 1px solid var(--warning); color: var(--warning); padding: 10px 12px; border-radius: 10px; font-size: 0.82rem; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
-    #liveMap { height: 350px; width: 100%; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 14px; z-index: 1; background: #0f172a; }
+    #liveMap { height: 360px; width: 100%; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 14px; z-index: 1; background: #0f172a; }
+    .driver-map-label { background: #0f172a; color: #38bdf8; border: 1.5px solid #38bdf8; font-weight: 800; font-size: 11px; padding: 2px 6px; border-radius: 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.6); white-space: nowrap; }
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 2000; justify-content: center; align-items: center; padding: 20px; flex-direction: column; gap: 12px; }
     .modal img { max-width: 100%; max-height: 80vh; border-radius: 12px; }
     .loader { text-align: center; padding: 25px; color: var(--muted); font-size: 0.9rem; }
@@ -226,8 +227,8 @@
 
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <h4 style="color:var(--success);">🗺️ Live Driver Locations (8 AM - 9 PM)</h4>
-          <button onclick="loadLiveDriverGPS()" style="background:var(--primary);border:none;color:#fff;padding:5px 10px;border-radius:6px;font-size:0.75rem;cursor:pointer;">↻ Refresh Map</button>
+          <h4 style="color:var(--success);">🗺️ Live Driver Radar (8 AM - 9 PM)</h4>
+          <button onclick="loadLiveDriverGPS(false)" style="background:var(--primary);border:none;color:#fff;padding:5px 10px;border-radius:6px;font-size:0.75rem;cursor:pointer;">↻ Refresh Map</button>
         </div>
         <div id="liveMap"></div>
         <div id="liveDriversList"><div class="loader">Loading live driver GPS...</div></div>
@@ -270,6 +271,17 @@
   let savedMgrPass = "";
   let leafletMap = null;
   let mapMarkers = [];
+  let lastPingCoords = null;
+  let stationarySince = Date.now();
+  let mgrAutoTimer = null;
+
+  function calcMeters(lat1, lon1, lat2, lon2) {
+    const R = 6371000;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat/2) * Math.sin(dLat/2) + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon/2) * Math.sin(dLon/2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  }
 
   function formatHrsAndMm(totalMins) {
     const m = Math.round(Number(totalMins) || 0);
@@ -363,7 +375,7 @@
   }
   function getExactGPS(silentPing) {
     const statusEl = document.getElementById("gpsStatus");
-    if (!silentPing) {
+    if (!silentPing && statusEl) {
       statusEl.className = "gps-wait";
       statusEl.innerText = "📡 Locking fast GPS...";
     }
@@ -371,13 +383,30 @@
 
     navigator.geolocation.getCurrentPosition(
       function(pos) {
+        const latNum = pos.coords.latitude;
+        const lngNum = pos.coords.longitude;
         currentCoords = {
-          lat: pos.coords.latitude.toFixed(6),
-          lng: pos.coords.longitude.toFixed(6),
+          lat: latNum.toFixed(6),
+          lng: lngNum.toFixed(6),
           acc: Math.round(pos.coords.accuracy)
         };
-        statusEl.className = "gps-ok";
-        statusEl.innerText = "✅ Locked: " + currentCoords.lat + ", " + currentCoords.lng + " (±" + currentCoords.acc + "m)";
+        if (statusEl) {
+          statusEl.className = "gps-ok";
+          statusEl.innerText = "✅ Locked: " + currentCoords.lat + ", " + currentCoords.lng + " (±" + currentCoords.acc + "m)";
+        }
+
+        let moveStatus = "MOVING";
+        if (lastPingCoords) {
+          const dist = calcMeters(lastPingCoords.lat, lastPingCoords.lng, latNum, lngNum);
+          if (dist > 35) {
+            stationarySince = Date.now();
+            moveStatus = "MOVING";
+          } else {
+            const idleMins = Math.floor((Date.now() - stationarySince) / 60000);
+            moveStatus = idleMins >= 10 ? ("IDLE (" + idleMins + " min)") : "ACTIVE";
+          }
+        }
+        lastPingCoords = { lat: latNum, lng: lngNum };
 
         const hr = new Date().getHours();
         const drv = localStorage.getItem("fleet_driver_name");
@@ -389,18 +418,18 @@
               driver: drv,
               lat: currentCoords.lat,
               lng: currentCoords.lng,
-              status: "Active"
+              status: moveStatus
             })
           }).catch(function() {});
         }
       },
       function() {
-        if (!silentPing) {
+        if (!silentPing && statusEl) {
           statusEl.className = "gps-wait";
           statusEl.innerText = "⚠️ Enable Location / GPS!";
         }
       },
-      { enableHighAccuracy: true, timeout: 8000, maximumAge: 5000 }
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 3000 }
     );
   }
 
@@ -620,23 +649,34 @@
     const pass = document.getElementById("mgrPassInput").value.trim();
     if (!pass) return alert("Enter Manager Password!");
     savedMgrPass = pass;
-    loadLiveDriverGPS();
+    loadLiveDriverGPS(false);
   }
 
-  async function loadLiveDriverGPS() {
+  function focusDriverOnMap(lat, lng) {
+    if (leafletMap && !isNaN(lat) && !isNaN(lng)) {
+      leafletMap.setView([lat, lng], 16);
+      document.getElementById("liveMap").scrollIntoView({ behavior: "smooth" });
+    }
+  }
+
+  async function loadLiveDriverGPS(isAutoRefresh) {
     try {
       const res = await fetch(API_URL + "?type=live_gps&pass=" + encodeURIComponent(savedMgrPass) + "&t=" + Date.now());
       const data = await res.json();
-      if (data.status === "error") { alert("❌ " + data.message); return; }
+      if (data.status === "error") { if (!isAutoRefresh) alert("❌ " + data.message); return; }
       document.getElementById("mgrLoginBox").style.display = "none";
       document.getElementById("mgrDashboard").style.display = "block";
 
+      if (!mgrAutoTimer) {
+        mgrAutoTimer = setInterval(function() { loadLiveDriverGPS(true); }, 15000);
+      }
+
       if (typeof L !== "undefined") {
         if (!leafletMap) {
-          leafletMap = L.map("liveMap").setView([24.4539, 54.3773], 11);
+          leafletMap = L.map("liveMap").setView([24.4539, 54.3773], 12);
           L.tileLayer("https://{s}.tile.openstreetmap." + "org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(leafletMap);
         }
-        setTimeout(function() { leafletMap.invalidateSize(); }, 150);
+        setTimeout(function() { leafletMap.invalidateSize(); }, 100);
         mapMarkers.forEach(function(m) { leafletMap.removeLayer(m); });
         mapMarkers = [];
       }
@@ -651,16 +691,26 @@
       list.innerHTML = data.map(function(d) {
         const lat = parseFloat(d.Latitude);
         const lng = parseFloat(d.Longitude);
+        const isIdle = (d.Status || "").toUpperCase().includes("IDLE");
+        const badgeStyle = isIdle ? "background:#f59e0b;color:#000;" : "background:#10b981;color:#fff;";
+
         if (typeof L !== "undefined" && !isNaN(lat) && !isNaN(lng)) {
-          const marker = L.marker([lat, lng]).addTo(leafletMap).bindPopup("<b>👤 " + d.Driver_Name + "</b><br>🕒 " + formatCleanDate(d.Last_Updated));
+          const marker = L.marker([lat, lng]).addTo(leafletMap)
+            .bindTooltip("👤 " + d.Driver_Name + " (" + d.Status + ")", { permanent: true, direction: "top", offset: [0, -10], className: "driver-map-label" })
+            .bindPopup("<b>👤 " + d.Driver_Name + "</b><br>Status: " + d.Status + "<br>🕒 " + formatCleanDate(d.Last_Updated));
           mapMarkers.push(marker);
           bounds.push([lat, lng]);
         }
-        return '<div class="v-card"><div class="v-info"><div class="v-num">👤 ' + d.Driver_Name + ' <span class="badge" style="background:var(--success);">' + d.Status + '</span></div><div class="v-meta">🕒 Last Ping: ' + formatCleanDate(d.Last_Updated) + '</div><a href="https://www.google.' + 'com/maps?q=' + d.Latitude + ',' + d.Longitude + '" target="_blank" class="nav-btn">📍 Open in Google Maps</a></div></div>';
+
+        return '<div class="v-card" style="cursor:pointer;" onclick="focusDriverOnMap(' + lat + ',' + lng + ')"><div class="v-info"><div class="v-num">👤 ' + d.Driver_Name + ' <span class="badge" style="' + badgeStyle + '">' + d.Status + '</span></div><div class="v-meta">🕒 Last Ping: ' + formatCleanDate(d.Last_Updated) + ' • Tap to locate on map</div><div class="action-row"><a href="https://www.google.' + 'com/maps?q=' + d.Latitude + ',' + d.Longitude + '" target="_blank" class="nav-btn" onclick="event.stopPropagation()">📍 Google Maps</a></div></div></div>';
       }).join("");
 
-      if (typeof L !== "undefined" && bounds.length) leafletMap.fitBounds(bounds, { padding: [30, 30] });
-    } catch (e) { alert("Failed to load live GPS!"); }
+      if (typeof L !== "undefined" && bounds.length && !isAutoRefresh) {
+        leafletMap.fitBounds(bounds, { padding: [40, 40] });
+      }
+    } catch (e) {
+      if (!isAutoRefresh) alert("Failed to load live GPS!");
+    }
   }
 
   function getLocalDateYMD(dtInput) {
@@ -705,7 +755,6 @@
     a.download = "vehicle_parking_time_table_" + targetYMD + ".csv";
     a.click();
   }
-
   async function clearAllTestData() {
     const pass = document.getElementById("adminPass").value.trim();
     if (!pass) return alert("Please enter Admin Password!");
@@ -725,7 +774,7 @@
         allCurrentVehicles = [];
         allHistoryRecords = [];
         refreshAll();
-        loadLiveDriverGPS();
+        loadLiveDriverGPS(false);
       }
     } catch (e) { alert("Network error!"); } finally {
       btn.disabled = false;
@@ -806,7 +855,7 @@
     processOfflineQueue();
     getExactGPS(false);
     Promise.all([loadActiveTrips(), loadCurrentVehicles(), loadHistory()]);
-    setInterval(function() { getExactGPS(true); processOfflineQueue(); }, 30000);
+    setInterval(function() { getExactGPS(true); processOfflineQueue(); }, 15000);
   };
 </script>
 </body>
