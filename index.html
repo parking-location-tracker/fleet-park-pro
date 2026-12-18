@@ -20,6 +20,7 @@
     header { background: var(--card); padding: 14px 18px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 1000; display: flex; justify-content: space-between; align-items: center; }
     header h1 { font-size: 1.1rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px; }
     .badge { background: var(--primary); font-size: 0.68rem; padding: 2px 8px; border-radius: 12px; }
+    .offline-banner { background: #b45309; color: #fff; text-align: center; padding: 6px; font-size: 0.78rem; font-weight: 700; display: none; }
     .container { max-width: 900px; margin: 0 auto; padding: 14px; }
     
     .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 16px; background: var(--card); padding: 5px; border-radius: 12px; border: 1px solid var(--border); }
@@ -33,16 +34,16 @@
     @media (max-width: 500px) { .form-row { grid-template-columns: 1fr; gap: 0; } }
     .form-group { margin-bottom: 14px; }
     label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
-    input[type="text"], input[type="password"], select { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: #0f172a; color: #fff; font-size: 0.95rem; outline: none; }
+    input[type="text"], input[type="password"] { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: #0f172a; color: #fff; font-size: 0.95rem; outline: none; }
     input[type="text"] { text-transform: uppercase; }
-    input:focus, select:focus { border-color: var(--primary); }
+    input:focus { border-color: var(--primary); }
 
     .custom-select { position: relative; }
     .select-trigger { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: #0f172a; color: #fff; font-size: 0.95rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
-    .select-options { display: none; position: absolute; top: 105%; left: 0; right: 0; background: #1e293b; border: 1px solid var(--primary); border-radius: 10px; z-index: 500; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.6); }
-    .select-option { padding: 12px 14px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    .select-options { display: none; position: absolute; top: 105%; left: 0; right: 0; background: #1e293b; border: 1px solid var(--primary); border-radius: 10px; z-index: 500; max-height: 280px; overflow-y: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.6); }
+    .select-option { padding: 11px 14px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
     .select-option:hover { background: #334155; }
-    .select-option.selected { background: rgba(59, 130, 246, 0.2); color: #60a5fa; font-weight: 700; }
+    .select-option.selected { background: rgba(59, 130, 246, 0.25); color: #60a5fa; font-weight: 700; }
 
     .btn { width: 100%; padding: 13px; border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.2s; }
     .btn-primary { background: var(--primary); color: #fff; }
@@ -77,41 +78,55 @@
   </style>
 </head>
 <body>
+<div id="offlineBanner" class="offline-banner">📡 Offline Mode: Saving locally & will auto-sync when online!</div>
 <header>
-  <h1>🚘 Parking Location <span class="badge">PRO</span></h1>
+  <h1>🚘 Parking Location <span class="badge" id="netBadge">ONLINE</span></h1>
   <button onclick="refreshAll()" style="background:none;border:1px solid var(--border);color:#fff;padding:6px 10px;border-radius:8px;cursor:pointer;font-size:0.78rem;">↻ Sync</button>
 </header>
 
 <div class="container">
   <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('trip', this)">▶️ Start</button>
-    <button class="tab-btn" onclick="switchTab('park', this)">⏹️ Stop/Park</button>
+    <button class="tab-btn active" onclick="switchTab('trip', this)">▶️ Pickup</button>
+    <button class="tab-btn" onclick="switchTab('park', this)">⏹️ Park</button>
     <button class="tab-btn" onclick="switchTab('find', this)">🔍 Find</button>
     <button class="tab-btn" onclick="switchTab('history', this)">📜 30-Day</button>
     <button class="tab-btn" onclick="switchTab('manager', this)">🛡️ Manager</button>
   </div>
 
+  <!-- TAB 1: PICKUP LOCATION (START TIMER) -->
   <div id="tab-trip" class="tab-content active">
     <div class="card">
-      <h3 style="margin-bottom:12px;font-size:1rem;color:var(--warning);">▶️ Workshop / Bodyshop Out (Start Timer)</h3>
-      <div class="form-row">
-        <div class="form-group">
-          <label>Vehicle Number *</label>
-          <input type="text" id="tripVehicleNo" placeholder="e.g. AUH-12345" autocomplete="off" />
-        </div>
-        <div class="form-group">
-          <label>Out From *</label>
-          <select id="tripStartFrom">
-            <option value="WORKSHOP">1. Workshop</option>
-            <option value="BODYSHOP">2. Bodyshop</option>
-          </select>
+      <h3 style="margin-bottom:12px;font-size:1rem;color:var(--warning);">▶️ Pickup Location (Start Out Timer)</h3>
+      <div class="form-group">
+        <label>Vehicle Number *</label>
+        <input type="text" id="tripVehicleNo" placeholder="e.g. AUH-12345" autocomplete="off" />
+      </div>
+
+      <div class="form-group">
+        <label>Pickup Location (Select with Tick) *</label>
+        <div class="custom-select">
+          <div class="select-trigger" onclick="toggleDropdown('pickupOptions')">
+            <span id="selectedPickupText">-- Select Pickup Location --</span>
+            <span>▼</span>
+          </div>
+          <div class="select-options" id="pickupOptions">
+            <div class="select-option" onclick="selectOption('pickup', '1. Workshop', this)"><span>1. Workshop</span><span class="tick"></span></div>
+            <div class="select-option" onclick="selectOption('pickup', '2. Bodyshop', this)"><span>2. Bodyshop</span><span class="tick"></span></div>
+            <div class="select-option" onclick="selectOption('pickup', '3. Wheel Alignment', this)"><span>3. Wheel Alignment</span><span class="tick"></span></div>
+            <div class="select-option" onclick="selectOption('pickup', '4. Agency', this)"><span>4. Agency</span><span class="tick"></span></div>
+            <div class="select-option" onclick="selectOption('pickup', '5. Garage', this)"><span>5. Garage</span><span class="tick"></span></div>
+            <div class="select-option" onclick="selectOption('pickup', '6. Vendor Place', this)"><span>6. Vendor Place</span><span class="tick"></span></div>
+            <div class="select-option" onclick="selectOption('pickup', '7. Parking', this)"><span>7. Parking</span><span class="tick"></span></div>
+            <div class="select-option" onclick="selectOption('pickup', '8. Accident', this)"><span>8. Accident</span><span class="tick"></span></div>
+          </div>
         </div>
       </div>
+
       <div class="form-group">
         <label>Driver Name / ID *</label>
         <input type="text" id="tripDriverName" placeholder="Enter Driver Name" onchange="saveDriverLocal(this.value)" />
       </div>
-      <button id="startTripBtn" class="btn btn-warning" onclick="startVehicleTrip()">▶️ START TIMER (Lock Out Time)</button>
+      <button id="startTripBtn" class="btn btn-warning" onclick="startVehicleTrip()">▶️ START PICKUP TIMER</button>
     </div>
 
     <div class="card">
@@ -120,6 +135,7 @@
     </div>
   </div>
 
+  <!-- TAB 2: PARK LOCATION (STOP TIMER) -->
   <div id="tab-park" class="tab-content">
     <div class="card">
       <div class="form-row">
@@ -134,19 +150,21 @@
       </div>
 
       <div class="form-group">
-        <label>Park Place List (Select with Tick) *</label>
+        <label>Park Location (Select with Tick) *</label>
         <div class="custom-select">
-          <div class="select-trigger" onclick="toggleDropdown()">
-            <span id="selectedCatText">-- Select Park Place --</span>
+          <div class="select-trigger" onclick="toggleDropdown('parkOptions')">
+            <span id="selectedParkText">-- Select Park Location --</span>
             <span>▼</span>
           </div>
-          <div class="select-options" id="catOptions">
-            <div class="select-option" onclick="selectCategory('1. Wheel Alignment', this)"><span>1. Wheel Alignment</span><span class="tick"></span></div>
-            <div class="select-option" onclick="selectCategory('2. Agency', this)"><span>2. Agency</span><span class="tick"></span></div>
-            <div class="select-option" onclick="selectCategory('3. Garage', this)"><span>3. Garage</span><span class="tick"></span></div>
-            <div class="select-option" onclick="selectCategory('4. Vendor Place', this)"><span>4. Vendor Place</span><span class="tick"></span></div>
-            <div class="select-option" onclick="selectCategory('5. Parking', this)"><span>5. Parking</span><span class="tick"></span></div>
-            <div class="select-option" onclick="selectCategory('6. Accident', this)"><span>6. Accident</span><span class="tick"></span></div>
+          <div class="select-options" id="parkOptions">
+            <div class="select-option" onclick="selectOption('park', '1. Workshop', this)"><span>1. Workshop</span><span class="tick"></span></div>
+            <div class="select-option" onclick="selectOption('park', '2. Bodyshop', this)"><span>2. Bodyshop</span><span class="tick"></span></div>
+            <div class="select-option" onclick="selectOption('park', '3. Wheel Alignment', this)"><span>3. Wheel Alignment</span><span class="tick"></span></div>
+            <div class="select-option" onclick="selectOption('park', '4. Agency', this)"><span>4. Agency</span><span class="tick"></span></div>
+            <div class="select-option" onclick="selectOption('park', '5. Garage', this)"><span>5. Garage</span><span class="tick"></span></div>
+            <div class="select-option" onclick="selectOption('park', '6. Vendor Place', this)"><span>6. Vendor Place</span><span class="tick"></span></div>
+            <div class="select-option" onclick="selectOption('park', '7. Parking', this)"><span>7. Parking</span><span class="tick"></span></div>
+            <div class="select-option" onclick="selectOption('park', '8. Accident', this)"><span>8. Accident</span><span class="tick"></span></div>
           </div>
         </div>
       </div>
@@ -168,15 +186,16 @@
         <label>Take Parking Photo (Camera) *</label>
         <div class="camera-box" onclick="document.getElementById('cameraInput').click()">
           <div>📷 Tap to Capture Vehicle Photo</div>
-          <small style="color:var(--muted);">Auto-calculates exact time on STOP</small>
+          <small style="color:var(--muted);">Works offline too — auto-syncs when online</small>
           <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="processImage(event)" />
           <img id="previewImg" alt="Preview" />
         </div>
       </div>
-      <button id="submitBtn" class="btn btn-success" onclick="saveParkingData()">⏹️ STOP TIMER & SAVE LOCATION</button>
+      <button id="submitBtn" class="btn btn-success" onclick="saveParkingData()">⏹️ STOP & SAVE PARK LOCATION</button>
     </div>
   </div>
 
+  <!-- TAB 3: FIND VEHICLE -->
   <div id="tab-find" class="tab-content">
     <div class="search-bar">
       <span class="search-icon">🔍</span>
@@ -186,6 +205,7 @@
     <div id="currentList"><div class="loader">Loading latest vehicle locations...</div></div>
   </div>
 
+  <!-- TAB 4: 30-DAY AUDIT -->
   <div id="tab-history" class="tab-content">
     <div class="form-row" style="margin-bottom:12px;">
       <button class="btn btn-success" onclick="downloadReportCSV('today')">📥 Today Time CSV</button>
@@ -198,6 +218,7 @@
     <div id="historyList"><div class="loader">Loading 30-day audit records...</div></div>
   </div>
 
+  <!-- TAB 5: MANAGER LIVE MAP & ADMIN -->
   <div id="tab-manager" class="tab-content">
     <div id="mgrLoginBox" class="card">
       <h3 style="margin-bottom:8px;font-size:1rem;">🛡️ Manager Live Driver GPS Map (8 AM - 9 PM)</h3>
@@ -231,7 +252,7 @@
         <div class="form-group">
           <input type="password" id="adminPass" placeholder="Enter Admin Password" />
         </div>
-        <button class="btn btn-danger" onclick="clearAllTestData()">🗑️ Clear All Test Data</button>
+        <button id="clearBtn" class="btn btn-danger" onclick="clearAllTestData()">🗑️ Clear All Test Data</button>
       </div>
     </div>
   </div>
@@ -240,6 +261,7 @@
 <div id="imgModal" class="modal" onclick="this.style.display='none'">
   <img id="modalImg" src="" />
 </div>
+
 <script>
   (function loadLeaflet() {
     var link = document.createElement("link");
@@ -255,12 +277,72 @@
 
   let currentCoords = null;
   let compressedBase64 = "";
-  let selectedCategory = "";
+  let selectedPickup = "";
+  let selectedPark = "";
   let allCurrentVehicles = [];
   let allHistoryRecords = [];
   let savedMgrPass = "";
   let leafletMap = null;
   let mapMarkers = [];
+
+  function formatHrsAndMm(totalMins) {
+    const m = Math.round(Number(totalMins) || 0);
+    const hrs = Math.floor(m / 60);
+    const mins = m % 60;
+    return hrs + " hrs " + (mins < 10 ? "0" + mins : mins) + " mm";
+  }
+
+  function updateNetworkUI() {
+    const queue = JSON.parse(localStorage.getItem("fleet_offline_queue") || "[]");
+    const banner = document.getElementById("offlineBanner");
+    const badge = document.getElementById("netBadge");
+    if (!navigator.onLine || queue.length > 0) {
+      banner.style.display = "block";
+      banner.innerText = !navigator.onLine 
+        ? "📡 Offline Mode: Saving locally (" + queue.length + " pending sync)" 
+        : "🔄 Syncing " + queue.length + " offline record(s) to server...";
+      badge.innerText = !navigator.onLine ? "OFFLINE" : "SYNCING";
+      badge.style.background = "#f59e0b";
+    } else {
+      banner.style.display = "none";
+      badge.innerText = "ONLINE";
+      badge.style.background = "#3b82f6";
+    }
+  }
+
+  function queueOfflinePayload(payload) {
+    payload.offlineTimestamp = Date.now();
+    const queue = JSON.parse(localStorage.getItem("fleet_offline_queue") || "[]");
+    queue.push(payload);
+    localStorage.setItem("fleet_offline_queue", JSON.stringify(queue));
+    updateNetworkUI();
+  }
+
+  async function processOfflineQueue() {
+    if (!navigator.onLine) return;
+    let queue = JSON.parse(localStorage.getItem("fleet_offline_queue") || "[]");
+    if (!queue.length) { updateNetworkUI(); return; }
+
+    const remaining = [];
+    for (let i = 0; i < queue.length; i++) {
+      try {
+        const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(queue[i]) });
+        const json = await res.json();
+        if (json.status !== "success") remaining.push(queue[i]);
+      } catch (e) {
+        remaining.push(queue[i]);
+      }
+    }
+    localStorage.setItem("fleet_offline_queue", JSON.stringify(remaining));
+    updateNetworkUI();
+    if (remaining.length === 0) {
+      loadActiveTrips();
+      loadCurrentVehicles();
+    }
+  }
+
+  window.addEventListener("online", function() { updateNetworkUI(); processOfflineQueue(); });
+  window.addEventListener("offline", updateNetworkUI);
 
   function saveDriverLocal(val) {
     const clean = val.trim().toUpperCase();
@@ -271,30 +353,37 @@
     }
   }
 
-  function toggleDropdown() {
-    const opts = document.getElementById("catOptions");
-    opts.style.display = opts.style.display === "block" ? "none" : "block";
+  function toggleDropdown(id) {
+    const opts = document.getElementById(id);
+    const isOpen = opts.style.display === "block";
+    document.querySelectorAll(".select-options").forEach(function(el) { el.style.display = "none"; });
+    opts.style.display = isOpen ? "none" : "block";
   }
 
-  function selectCategory(val, el) {
-    selectedCategory = val;
-    document.getElementById("selectedCatText").innerText = "✔ " + val;
-    document.querySelectorAll(".select-option").forEach(function(o) {
+  function selectOption(type, val, el) {
+    const parent = el.parentElement;
+    parent.querySelectorAll(".select-option").forEach(function(o) {
       o.classList.remove("selected");
       o.querySelector(".tick").innerText = "";
     });
     el.classList.add("selected");
     el.querySelector(".tick").innerText = "✔";
-    document.getElementById("catOptions").style.display = "none";
-  }
+    parent.style.display = "none";
 
+    if (type === "pickup") {
+      selectedPickup = val;
+      document.getElementById("selectedPickupText").innerText = "✔ " + val;
+    } else {
+      selectedPark = val;
+      document.getElementById("selectedParkText").innerText = "✔ " + val;
+    }
+  }
   function getExactGPS(silentPing) {
     const statusEl = document.getElementById("gpsStatus");
     if (!silentPing) {
       statusEl.className = "gps-wait";
       statusEl.innerText = "📡 Locking exact GPS coordinates...";
     }
-
     if (!navigator.geolocation) return;
 
     navigator.geolocation.getCurrentPosition(
@@ -309,7 +398,7 @@
 
         const hr = new Date().getHours();
         const drv = localStorage.getItem("fleet_driver_name");
-        if (hr >= 8 && hr < 21 && drv) {
+        if (hr >= 8 && hr < 21 && drv && navigator.onLine) {
           fetch(API_URL, {
             method: "POST",
             body: JSON.stringify({
@@ -334,29 +423,35 @@
 
   async function startVehicleTrip() {
     const vNo = document.getElementById("tripVehicleNo").value.trim().toUpperCase();
-    const startFrom = document.getElementById("tripStartFrom").value;
     const driver = document.getElementById("tripDriverName").value.trim().toUpperCase();
 
     if (!vNo) return alert("Please enter Vehicle Number!");
+    if (!selectedPickup) return alert("Please select Pickup Location with tick mark!");
     if (!driver) return alert("Please enter Driver Name!");
     saveDriverLocal(driver);
 
+    const payload = {
+      action: "start_trip",
+      vehicleNo: vNo,
+      startFrom: selectedPickup,
+      driver: driver,
+      lat: currentCoords ? currentCoords.lat : "",
+      lng: currentCoords ? currentCoords.lng : ""
+    };
+
+    if (!navigator.onLine) {
+      queueOfflinePayload(payload);
+      alert("📡 Offline: Pickup Time locked locally! Will auto-sync when online.");
+      document.getElementById("tripVehicleNo").value = "";
+      return;
+    }
+
     const btn = document.getElementById("startTripBtn");
     btn.disabled = true;
-    btn.innerText = "⏳ Locking Start Time...";
+    btn.innerText = "⏳ Locking Pickup Time...";
 
     try {
-      const res = await fetch(API_URL, {
-        method: "POST",
-        body: JSON.stringify({
-          action: "start_trip",
-          vehicleNo: vNo,
-          startFrom: startFrom,
-          driver: driver,
-          lat: currentCoords ? currentCoords.lat : "",
-          lng: currentCoords ? currentCoords.lng : ""
-        })
-      });
+      const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
       const result = await res.json();
       if (result.status === "success") {
         alert("✅ " + result.message);
@@ -366,14 +461,17 @@
         alert("Error: " + result.message);
       }
     } catch (e) {
-      alert("Network error!");
+      queueOfflinePayload(payload);
+      alert("📡 Network weak: Pickup saved offline & will auto-sync!");
+      document.getElementById("tripVehicleNo").value = "";
     } finally {
       btn.disabled = false;
-      btn.innerText = "▶️ START TIMER (Lock Out Time)";
+      btn.innerText = "▶️ START PICKUP TIMER";
     }
   }
 
   async function loadActiveTrips() {
+    if (!navigator.onLine) return;
     try {
       const res = await fetch(API_URL + "?type=active_trips&t=" + Date.now());
       const trips = await res.json();
@@ -383,7 +481,7 @@
         return;
       }
       box.innerHTML = trips.map(function(t) {
-        return '<div class="trip-pill"><div><b>' + t.Vehicle_No + '</b> (' + t.Start_From + ')<br><small>Driver: ' + t.Driver_Name + ' • Out: ' + formatCleanDate(t.Start_Time) + '</small></div><button onclick="quickFillEnd(\'' + t.Vehicle_No + '\')" style="background:var(--warning);color:#000;border:none;padding:6px 10px;border-radius:6px;font-weight:700;cursor:pointer;">Stop/Park ➔</button></div>';
+        return '<div class="trip-pill"><div><b>' + t.Vehicle_No + '</b> (From: ' + t.Start_From + ')<br><small>Driver: ' + t.Driver_Name + ' • Out: ' + formatCleanDate(t.Start_Time) + '</small></div><button onclick="quickFillEnd(\'' + t.Vehicle_No + '\')" style="background:var(--warning);color:#000;border:none;padding:6px 10px;border-radius:6px;font-weight:700;cursor:pointer;">Park Now ➔</button></div>';
       }).join("");
     } catch (e) {}
   }
@@ -392,6 +490,7 @@
     document.getElementById("vehicleNo").value = vNo;
     document.querySelectorAll(".tab-btn")[1].click();
   }
+
   function processImage(event) {
     const file = event.target.files[0];
     if (!file) return;
@@ -412,7 +511,7 @@
         ctx.fillRect(0, canvas.height - 34, canvas.width, 34);
         ctx.fillStyle = "#00ff88";
         ctx.font = "bold 12px sans-serif";
-        ctx.fillText("📅 " + nowStr + " | " + (selectedCategory || "") + " (" + locCode + ")", 8, canvas.height - 12);
+        ctx.fillText("📅 " + nowStr + " | " + (selectedPark || "") + " (" + locCode + ")", 8, canvas.height - 12);
 
         compressedBase64 = canvas.toDataURL("image/jpeg", 0.55);
         const prev = document.getElementById("previewImg");
@@ -423,7 +522,6 @@
     };
     reader.readAsDataURL(file);
   }
-
   async function saveParkingData() {
     const vehicleNo = document.getElementById("vehicleNo").value.trim().toUpperCase();
     const locCode = document.getElementById("locationCode").value.trim().toUpperCase();
@@ -431,29 +529,39 @@
 
     if (!vehicleNo) return alert("Please enter Vehicle Number!");
     if (!locCode) return alert("Please enter Location Code!");
-    if (!selectedCategory) return alert("Please select Park Place List with tick mark!");
+    if (!selectedPark) return alert("Please select Park Location with tick mark!");
     if (!driver) return alert("Please enter Driver Name!");
     if (!currentCoords) return alert("Waiting for GPS lock. Tap 'Re-lock'!");
     if (!compressedBase64) return alert("Please capture vehicle photo!");
 
     saveDriverLocal(driver);
+    const payload = {
+      vehicleNo: vehicleNo,
+      driver: driver,
+      locCategory: selectedPark,
+      locCode: locCode,
+      lat: currentCoords.lat,
+      lng: currentCoords.lng,
+      photoBase64: compressedBase64
+    };
+
+    if (!navigator.onLine) {
+      queueOfflinePayload(payload);
+      alert("📡 Offline: Park Location & Stop Time saved locally! Will auto-sync when online.");
+      document.getElementById("vehicleNo").value = "";
+      document.getElementById("locationCode").value = "";
+      document.getElementById("previewImg").style.display = "none";
+      document.getElementById("cameraInput").value = "";
+      compressedBase64 = "";
+      return;
+    }
+
     const btn = document.getElementById("submitBtn");
     btn.disabled = true;
     btn.innerText = "⏳ Calculating Time & Saving...";
 
     try {
-      const res = await fetch(API_URL, {
-        method: "POST",
-        body: JSON.stringify({
-          vehicleNo: vehicleNo,
-          driver: driver,
-          locCategory: selectedCategory,
-          locCode: locCode,
-          lat: currentCoords.lat,
-          lng: currentCoords.lng,
-          photoBase64: compressedBase64
-        })
-      });
+      const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
       const result = await res.json();
       if (result.status === "success") {
         alert("✅ " + result.message);
@@ -468,10 +576,15 @@
         alert("Error: " + result.message);
       }
     } catch (e) {
-      alert("Network error!");
+      queueOfflinePayload(payload);
+      alert("📡 Network weak: Saved offline & will auto-sync when online!");
+      document.getElementById("vehicleNo").value = "";
+      document.getElementById("locationCode").value = "";
+      document.getElementById("previewImg").style.display = "none";
+      compressedBase64 = "";
     } finally {
       btn.disabled = false;
-      btn.innerText = "⏹️ STOP TIMER & SAVE LOCATION";
+      btn.innerText = "⏹️ STOP & SAVE PARK LOCATION";
     }
   }
 
@@ -483,11 +596,7 @@
     try {
       const res = await fetch(API_URL, {
         method: "POST",
-        body: JSON.stringify({
-          action: "send_report_now",
-          password: savedMgrPass,
-          dayType: dayType
-        })
+        body: JSON.stringify({ action: "send_report_now", password: savedMgrPass, dayType: dayType })
       });
       const result = await res.json();
       alert(result.message);
@@ -509,10 +618,7 @@
     try {
       const res = await fetch(API_URL + "?type=live_gps&pass=" + encodeURIComponent(savedMgrPass) + "&t=" + Date.now());
       const data = await res.json();
-      if (data.status === "error") {
-        alert("❌ " + data.message);
-        return;
-      }
+      if (data.status === "error") { alert("❌ " + data.message); return; }
       document.getElementById("mgrLoginBox").style.display = "none";
       document.getElementById("mgrDashboard").style.display = "block";
 
@@ -522,7 +628,6 @@
           L.tileLayer("https://{s}.tile.openstreetmap." + "org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(leafletMap);
         }
         setTimeout(function() { leafletMap.invalidateSize(); }, 300);
-
         mapMarkers.forEach(function(m) { leafletMap.removeLayer(m); });
         mapMarkers = [];
       }
@@ -538,20 +643,15 @@
         const lat = parseFloat(d.Latitude);
         const lng = parseFloat(d.Longitude);
         if (typeof L !== "undefined" && !isNaN(lat) && !isNaN(lng)) {
-          const marker = L.marker([lat, lng]).addTo(leafletMap)
-            .bindPopup("<b>👤 " + d.Driver_Name + "</b><br>🕒 " + formatCleanDate(d.Last_Updated));
+          const marker = L.marker([lat, lng]).addTo(leafletMap).bindPopup("<b>👤 " + d.Driver_Name + "</b><br>🕒 " + formatCleanDate(d.Last_Updated));
           mapMarkers.push(marker);
           bounds.push([lat, lng]);
         }
         return '<div class="v-card"><div class="v-info"><div class="v-num">👤 ' + d.Driver_Name + ' <span class="badge" style="background:var(--success);">' + d.Status + '</span></div><div class="v-meta">🕒 Last Ping: ' + formatCleanDate(d.Last_Updated) + '</div><a href="https://www.google.' + 'com/maps?q=' + d.Latitude + ',' + d.Longitude + '" target="_blank" class="nav-btn">📍 Open in Google Maps</a></div></div>';
       }).join("");
 
-      if (typeof L !== "undefined" && bounds.length) {
-        leafletMap.fitBounds(bounds, { padding: [30, 30] });
-      }
-    } catch (e) {
-      alert("Failed to load live GPS!");
-    }
+      if (typeof L !== "undefined" && bounds.length) leafletMap.fitBounds(bounds, { padding: [30, 30] });
+    } catch (e) { alert("Failed to load live GPS!"); }
   }
 
   function getLocalDateYMD(dtInput) {
@@ -580,14 +680,14 @@
 
     if (!filtered.length) return alert("No vehicle movements found for " + targetYMD);
 
-    let csv = "Location,Vehicle Number,Driver Name,Start Time,End Time,Total Hrs (Trip),Total Hrs in Day\n";
+    let csv = "Pickup to Park Location,Vehicle Number,Driver Name,Start Time,End Time,Trip Time (hrs & mm),Total Day Time (Driver)\n";
     filtered.forEach(function(r) {
       const drv = (r.Driver || "UNKNOWN").toString();
-      const tripHrs = ((Number(r.Duration_Mins) || 0) / 60).toFixed(2) + " hrs";
-      const dayHrs = (driverTotals[drv] / 60).toFixed(2) + " hrs";
+      const tripTime = formatHrsAndMm(r.Duration_Mins);
+      const dayTime = formatHrsAndMm(driverTotals[drv]);
       const startClean = (r.Start_Time && r.Start_Time !== "-") ? formatCleanDate(r.Start_Time) : "-";
       const endClean = formatCleanDate(r.Date_Time);
-      csv += '"' + (r.Route || r.Parked_By) + '","' + r.Vehicle_No + '","' + drv + '","' + startClean + '","' + endClean + '","' + tripHrs + '","' + dayHrs + '"\n';
+      csv += '"' + (r.Route || r.Parked_By) + '","' + r.Vehicle_No + '","' + drv + '","' + startClean + '","' + endClean + '","' + tripTime + '","' + dayTime + '"\n';
     });
 
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
@@ -597,15 +697,28 @@
     a.click();
   }
 
-
-
   async function clearAllTestData() {
     const pass = document.getElementById("adminPass").value.trim();
-    if (!pass || !confirm("⚠️ Permanently delete ALL test records?")) return;
-    const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "clear_all", password: pass }) });
-    const result = await res.json();
-    alert(result.message);
-    if (result.status === "success") refreshAll();
+    if (!pass) return alert("Please enter Admin Password!");
+    if (!confirm("⚠️ Permanently delete ALL test records from all 4 sheets?")) return;
+    const btn = document.getElementById("clearBtn");
+    btn.disabled = true;
+    btn.innerText = "⏳ Clearing all sheets...";
+    try {
+      const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "clear_all", password: pass }) });
+      const result = await res.json();
+      alert(result.message);
+      if (result.status === "success") {
+        document.getElementById("adminPass").value = "";
+        allCurrentVehicles = [];
+        allHistoryRecords = [];
+        refreshAll();
+        loadLiveDriverGPS();
+      }
+    } catch (e) { alert("Network error!"); } finally {
+      btn.disabled = false;
+      btn.innerText = "🗑️ Clear All Test Data";
+    }
   }
 
   function formatCleanDate(dt) {
@@ -619,12 +732,14 @@
   }
 
   async function loadCurrentVehicles() {
+    if (!navigator.onLine) return;
     const res = await fetch(API_URL + "?type=current&t=" + Date.now());
     allCurrentVehicles = await res.json();
     renderVehicles(allCurrentVehicles, "currentList", "currentCount");
   }
 
   async function loadHistory() {
+    if (!navigator.onLine) return;
     const res = await fetch(API_URL + "?type=history&t=" + Date.now());
     allHistoryRecords = await res.json();
     renderVehicles(allHistoryRecords, "historyList");
@@ -661,15 +776,17 @@
   }
 
   function openImg(src) { document.getElementById("modalImg").src = src; document.getElementById("imgModal").style.display = "flex"; }
-  function refreshAll() { getExactGPS(false); loadActiveTrips(); loadCurrentVehicles(); }
+  function refreshAll() { updateNetworkUI(); processOfflineQueue(); getExactGPS(false); loadActiveTrips(); loadCurrentVehicles(); }
 
   window.onload = function() {
     const savedDrv = localStorage.getItem("fleet_driver_name") || "";
     document.getElementById("tripDriverName").value = savedDrv;
     document.getElementById("staffName").value = savedDrv;
+    updateNetworkUI();
+    processOfflineQueue();
     getExactGPS(false);
     loadActiveTrips();
-    setInterval(function() { getExactGPS(true); }, 30000);
+    setInterval(function() { getExactGPS(true); processOfflineQueue(); }, 30000);
   };
 </script>
 </body>
