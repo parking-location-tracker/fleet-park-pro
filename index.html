@@ -71,6 +71,39 @@
   </style>
 </head>
 <body>
+<!-- MANDATORY FIRST-TIME PERMISSION POPUP -->
+<div id="permSetupModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.97);z-index:9999;justify-content:center;align-items:center;padding:20px;">
+  <div style="background:#1e293b;border:2px solid #3b82f6;border-radius:16px;padding:22px;max-width:420px;width:100%;text-align:center;">
+    <div style="font-size:2.5rem;margin-bottom:8px;">📡</div>
+    <h2 style="color:#fff;font-size:1.15rem;margin-bottom:8px;">Mandatory Fleet GPS Setup</h2>
+    <p style="color:#94a3b8;font-size:0.85rem;line-height:1.5;margin-bottom:16px;">
+      To use this app during duty hours (<b>8:00 AM – 9:00 PM</b>), you must allow <b>Location ("Allow all the time")</b> and <b>Camera</b> permissions. Turning off GPS during duty is strictly monitored.
+    </p>
+    <label style="display:flex;align-items:center;gap:10px;background:#0f172a;padding:12px;border-radius:10px;border:1px solid #334155;cursor:pointer;margin-bottom:16px;text-align:left;color:#f8fafc;font-size:0.85rem;">
+      <input type="checkbox" id="agreeGpsCheck" style="width:20px;height:20px;accent-color:#10b981;" />
+      <span>✔ I confirm & enable continuous background GPS tracking</span>
+    </label>
+    <button onclick="confirmMandatorySetup()" style="width:100%;padding:14px;background:#10b981;color:#fff;border:none;border-radius:10px;font-weight:800;font-size:0.95rem;cursor:pointer;">
+      ✅ OK & ACTIVATE GPS NOW
+    </button>
+  </div>
+</div>
+
+<!-- ANTI-TAMPER LOCK SCREEN (Triggers if Driver turns off GPS) -->
+<div id="gpsTamperLock" style="display:none;position:fixed;inset:0;background:rgba(127,29,29,0.97);z-index:9998;justify-content:center;align-items:center;padding:20px;text-align:center;">
+  <div style="background:#1e293b;border:2px solid #ef4444;border-radius:16px;padding:24px;max-width:400px;">
+    <div style="font-size:3rem;margin-bottom:10px;">🚨</div>
+    <h2 style="color:#ef4444;font-size:1.2rem;margin-bottom:8px;">GPS LOCATION DISABLED!</h2>
+    <p style="color:#f8fafc;font-size:0.88rem;line-height:1.5;margin-bottom:16px;">
+      Your phone GPS is turned OFF or blocked. An alert has been logged. Turn ON Location ("Allow all the time") to unlock the app.
+    </p>
+    <button onclick="getExactGPS(false)" style="width:100%;padding:13px;background:#ef4444;color:#fff;border:none;border-radius:10px;font-weight:800;font-size:0.95rem;cursor:pointer;">
+      🔄 RE-CHECK & UNLOCK APP
+    </button>
+  </div>
+</div>
+
+  
 <div id="offlineBanner" class="offline-banner">📡 Offline Mode: Saving locally & will auto-sync when online!</div>
 <header>
   <h1>🚘 Parking Location <span class="badge" id="netBadge">FAST LIVE</span></h1>
@@ -375,6 +408,20 @@
       document.getElementById("selectedParkText").innerText = "✔ " + val;
     }
   }
+    function confirmMandatorySetup() {
+    if (!document.getElementById("agreeGpsCheck").checked) {
+      return alert("Please tick the checkbox first!");
+    }
+    localStorage.setItem("fleet_gps_agreed", "true");
+    document.getElementById("permSetupModal").style.display = "none";
+    getExactGPS(false);
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      navigator.mediaDevices.getUserMedia({ video: true }).then(function(s) {
+        s.getTracks().forEach(function(t) { t.stop(); });
+      }).catch(function() {});
+    }
+  }
+
   function getExactGPS(silentPing) {
     const statusEl = document.getElementById("gpsStatus");
     if (!silentPing && statusEl) {
@@ -385,6 +432,7 @@
 
     navigator.geolocation.getCurrentPosition(
       function(pos) {
+        document.getElementById("gpsTamperLock").style.display = "none";
         const latNum = pos.coords.latitude;
         const lngNum = pos.coords.longitude;
         currentCoords = {
@@ -433,6 +481,10 @@
         }
       },
       function() {
+        const hr = new Date().getHours();
+        if (hr >= 8 && hr < 21 && localStorage.getItem("fleet_gps_agreed")) {
+          document.getElementById("gpsTamperLock").style.display = "flex";
+        }
         if (!silentPing && statusEl) {
           statusEl.className = "gps-wait";
           statusEl.innerText = "⚠️ Enable Location / GPS!";
@@ -441,6 +493,7 @@
       { enableHighAccuracy: true, timeout: 8000, maximumAge: 3000 }
     );
   }
+
 
   async function startVehicleTrip() {
     const vNo = document.getElementById("tripVehicleNo").value.trim().toUpperCase();
@@ -882,7 +935,10 @@
     Promise.all([loadActiveTrips(), loadCurrentVehicles()]);
   }
 
-  window.onload = function() {
+   window.onload = function() {
+    if (!localStorage.getItem("fleet_gps_agreed")) {
+      document.getElementById("permSetupModal").style.display = "flex";
+    }
     const savedDrv = localStorage.getItem("fleet_driver_name") || "";
     document.getElementById("tripDriverName").value = savedDrv;
     document.getElementById("staffName").value = savedDrv;
@@ -895,3 +951,4 @@
 </script>
 </body>
 </html>
+
