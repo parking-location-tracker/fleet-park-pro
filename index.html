@@ -77,7 +77,6 @@
   </style>
 </head>
 <body>
-
 <header>
   <h1>🚘 Parking Location <span class="badge">PRO</span></h1>
   <button onclick="refreshAll()" style="background:none;border:1px solid var(--border);color:#fff;padding:6px 10px;border-radius:8px;cursor:pointer;font-size:0.78rem;">↻ Sync</button>
@@ -91,6 +90,7 @@
     <button class="tab-btn" onclick="switchTab('history', this)">📜 30-Day</button>
     <button class="tab-btn" onclick="switchTab('manager', this)">🛡️ Manager</button>
   </div>
+
   <div id="tab-trip" class="tab-content active">
     <div class="card">
       <h3 style="margin-bottom:12px;font-size:1rem;color:var(--warning);">▶️ Workshop / Bodyshop Out (Start Timer)</h3>
@@ -187,7 +187,10 @@
   </div>
 
   <div id="tab-history" class="tab-content">
-    <button class="btn btn-primary" style="margin-bottom:12px;" onclick="downloadYesterdayCSV()">📥 Download Yesterday Time CSV</button>
+    <div class="form-row" style="margin-bottom:12px;">
+      <button class="btn btn-success" onclick="downloadReportCSV('today')">📥 Today Time CSV</button>
+      <button class="btn btn-primary" onclick="downloadReportCSV('yesterday')">📥 Yesterday Time CSV</button>
+    </div>
     <div class="search-bar">
       <span class="search-icon">🔍</span>
       <input type="text" id="searchHistory" placeholder="Search 30-Day Audit History..." onkeyup="filterHistory()" />
@@ -198,14 +201,22 @@
   <div id="tab-manager" class="tab-content">
     <div id="mgrLoginBox" class="card">
       <h3 style="margin-bottom:8px;font-size:1rem;">🛡️ Manager Live Driver GPS Map (8 AM - 9 PM)</h3>
-      <p style="font-size:0.82rem;color:var(--muted);margin-bottom:14px;">Enter Manager Password to view live driver locations on the map.</p>
+      <p style="font-size:0.82rem;color:var(--muted);margin-bottom:14px;">Enter Manager Password to view live driver locations & send reports.</p>
       <div class="form-group">
         <input type="password" id="mgrPassInput" placeholder="Enter Manager Password" />
       </div>
-      <button class="btn btn-primary" onclick="unlockManagerTab()">🔓 View Live Driver Map</button>
+      <button class="btn btn-primary" onclick="unlockManagerTab()">🔓 Unlock Manager Dashboard</button>
     </div>
 
     <div id="mgrDashboard" style="display:none;">
+      <div class="card">
+        <h4 style="color:var(--warning);margin-bottom:10px;">📧 Instant Email Report (carparklot4@gmail.com)</h4>
+        <div class="form-row">
+          <button id="emailTodayBtn" class="btn btn-warning" style="padding:10px;font-size:0.82rem;" onclick="triggerEmailReport('today')">📧 Send Today Report Now</button>
+          <button id="emailYestBtn" class="btn btn-primary" style="padding:10px;font-size:0.82rem;" onclick="triggerEmailReport('yesterday')">📧 Send Yesterday Report</button>
+        </div>
+      </div>
+
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
           <h4 style="color:var(--success);">🗺️ Live Driver Locations (8 AM - 9 PM)</h4>
@@ -464,6 +475,29 @@
     }
   }
 
+  async function triggerEmailReport(dayType) {
+    const btn = dayType === "today" ? document.getElementById("emailTodayBtn") : document.getElementById("emailYestBtn");
+    const origText = btn.innerText;
+    btn.disabled = true;
+    btn.innerText = "⏳ Sending Email...";
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "send_report_now",
+          password: savedMgrPass,
+          dayType: dayType
+        })
+      });
+      const result = await res.json();
+      alert(result.message);
+    } catch (e) {
+      alert("Network error!");
+    } finally {
+      btn.disabled = false;
+      btn.innerText = origText;
+    }
+  }
   function unlockManagerTab() {
     const pass = document.getElementById("mgrPassInput").value.trim();
     if (!pass) return alert("Enter Manager Password!");
@@ -520,20 +554,46 @@
     }
   }
 
-  function downloadYesterdayCSV() {
-    if (!allHistoryRecords.length) return alert("Please wait for records to load.");
-    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-    let csv = "Location,Vehicle Number,Driver Name,Start Time,End Time,Total Hrs\n";
+  function getLocalDateYMD(dtInput) {
+    const d = dtInput ? new Date(dtInput) : new Date();
+    if (isNaN(d.getTime())) return "";
+    return d.toLocaleDateString("en-CA", { timeZone: "Asia/Dubai" });
+  }
+
+  function downloadReportCSV(dayType) {
+    if (!allHistoryRecords.length) return alert("No records loaded yet.");
+    const refDate = dayType === "yesterday" ? new Date(Date.now() - 86400000) : new Date();
+    const targetYMD = getLocalDateYMD(refDate);
+
+    let driverTotals = {};
+    let filtered = [];
+
     allHistoryRecords.forEach(function(r) {
-      if ((r.Date_Time || "").toString().startsWith(yesterday)) {
-        const hrs = ((Number(r.Duration_Mins) || 0) / 60).toFixed(2);
-        csv += '"' + (r.Route || r.Parked_By) + '","' + r.Vehicle_No + '","' + (r.Driver || '') + '","' + (r.Start_Time || '-') + '","' + r.Date_Time + '","' + hrs + '"\n';
+      const recYMD = getLocalDateYMD(r.Date_Time);
+      if (recYMD === targetYMD) {
+        const drv = (r.Driver || "STAFF").toString();
+        const mins = Number(r.Duration_Mins) || 0;
+        driverTotals[drv] = (driverTotals[drv] || 0) + mins;
+        filtered.push(r);
       }
     });
-    const blob = new Blob([csv], { type: "text/csv" });
+
+    if (!filtered.length) return alert("No vehicle movements found for " + targetYMD);
+
+    let csv = "Location,Vehicle Number,Driver Name,Start Time,End Time,Total Hrs (Trip),Total Hrs in Day\n";
+    filtered.forEach(function(r) {
+      const drv = (r.Driver || "STAFF").toString();
+      const tripHrs = ((Number(r.Duration_Mins) || 0) / 60).toFixed(2) + " hrs";
+      const dayHrs = (driverTotals[drv] / 60).toFixed(2) + " hrs";
+      const startClean = r.Start_Time ? formatCleanDate(r.Start_Time) : "-";
+      const endClean = formatCleanDate(r.Date_Time);
+      csv += '"' + (r.Route || r.Parked_By) + '","' + r.Vehicle_No + '","' + drv + '","' + startClean + '","' + endClean + '","' + tripHrs + '","' + dayHrs + '"\n';
+    });
+
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "vehicle_parking_time_table_" + yesterday + ".csv";
+    a.download = "vehicle_parking_time_table_" + targetYMD + ".csv";
     a.click();
   }
 
@@ -602,14 +662,13 @@
   function refreshAll() { getExactGPS(false); loadActiveTrips(); loadCurrentVehicles(); }
 
   window.onload = function() {
-const savedDrv = localStorage.getItem("fleet_driver_name") || "";
-document.getElementById("tripDriverName").value = savedDrv;
-document.getElementById("staffName").value = savedDrv;
-getExactGPS(false);
-loadActiveTrips();
-setInterval(function() { getExactGPS(true); }, 30000);
-};
+    const savedDrv = localStorage.getItem("fleet_driver_name") || "";
+    document.getElementById("tripDriverName").value = savedDrv;
+    document.getElementById("staffName").value = savedDrv;
+    getExactGPS(false);
+    loadActiveTrips();
+    setInterval(function() { getExactGPS(true); }, 30000);
+  };
 </script>
 </body>
 </html>
-  
