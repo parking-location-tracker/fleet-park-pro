@@ -561,7 +561,7 @@
   }
 
   function downloadReportCSV(dayType) {
-    if (!allHistoryRecords.length) return alert("No records loaded yet.");
+    if (!allHistoryRecords.length) return alert("No records loaded yet. Please wait 2 seconds.");
     const refDate = dayType === "yesterday" ? new Date(Date.now() - 86400000) : new Date();
     const targetYMD = getLocalDateYMD(refDate);
 
@@ -571,7 +571,7 @@
     allHistoryRecords.forEach(function(r) {
       const recYMD = getLocalDateYMD(r.Date_Time);
       if (recYMD === targetYMD) {
-        const drv = (r.Driver || "STAFF").toString();
+        const drv = (r.Driver || "UNKNOWN").toString();
         const mins = Number(r.Duration_Mins) || 0;
         driverTotals[drv] = (driverTotals[drv] || 0) + mins;
         filtered.push(r);
@@ -582,10 +582,10 @@
 
     let csv = "Location,Vehicle Number,Driver Name,Start Time,End Time,Total Hrs (Trip),Total Hrs in Day\n";
     filtered.forEach(function(r) {
-      const drv = (r.Driver || "STAFF").toString();
+      const drv = (r.Driver || "UNKNOWN").toString();
       const tripHrs = ((Number(r.Duration_Mins) || 0) / 60).toFixed(2) + " hrs";
       const dayHrs = (driverTotals[drv] / 60).toFixed(2) + " hrs";
-      const startClean = r.Start_Time ? formatCleanDate(r.Start_Time) : "-";
+      const startClean = (r.Start_Time && r.Start_Time !== "-") ? formatCleanDate(r.Start_Time) : "-";
       const endClean = formatCleanDate(r.Date_Time);
       csv += '"' + (r.Route || r.Parked_By) + '","' + r.Vehicle_No + '","' + drv + '","' + startClean + '","' + endClean + '","' + tripHrs + '","' + dayHrs + '"\n';
     });
@@ -596,6 +596,8 @@
     a.download = "vehicle_parking_time_table_" + targetYMD + ".csv";
     a.click();
   }
+
+
 
   async function clearAllTestData() {
     const pass = document.getElementById("adminPass").value.trim();
