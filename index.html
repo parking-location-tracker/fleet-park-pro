@@ -23,7 +23,7 @@
     .offline-banner { background: #b45309; color: #fff; text-align: center; padding: 6px; font-size: 0.78rem; font-weight: 700; display: none; }
     .container { max-width: 900px; margin: 0 auto; padding: 14px; }
     .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 16px; background: var(--card); padding: 5px; border-radius: 12px; border: 1px solid var(--border); }
-    .tab-btn { background: transparent; border: none; color: var(--muted); padding: 9px 2px; border-radius: 8px; font-weight: 600; font-size: 0.72rem; cursor: pointer; transition: 0.15s; }
+    .tab-btn { background: transparent; border: none; color: var(--muted); padding: 9px 2px; border-radius: 8px; font-weight: 600; font-size: 0.7rem; cursor: pointer; transition: 0.15s; }
     .tab-btn.active { background: var(--primary); color: #fff; }
     .tab-content { display: none; }
     .tab-content.active { display: block; }
@@ -71,25 +71,22 @@
   </style>
 </head>
 <body>
-<!-- MANDATORY FIRST-TIME PERMISSION POPUP -->
 <div id="permSetupModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.97);z-index:9999;justify-content:center;align-items:center;padding:20px;">
   <div style="background:#1e293b;border:2px solid #3b82f6;border-radius:16px;padding:22px;max-width:420px;width:100%;text-align:center;">
     <div style="font-size:2.5rem;margin-bottom:8px;">📡</div>
-    <h2 style="color:#fff;font-size:1.15rem;margin-bottom:8px;">Mandatory Fleet GPS Setup</h2>
+    <h2 style="color:#fff;font-size:1.15rem;margin-bottom:8px;">Welcome to Fleet GPS Setup</h2>
     <p style="color:#94a3b8;font-size:0.85rem;line-height:1.5;margin-bottom:16px;">
-      To use this app during duty hours (<b>8:00 AM – 9:00 PM</b>), you must allow <b>Location ("Allow all the time")</b> and <b>Camera</b> permissions. Turning off GPS during duty is strictly monitored.
+      Please allow <b>Location ("Allow all the time")</b> and <b>Camera</b> permissions so the app can automatically lock exact pickup & drop off zones during duty hours (<b>8:00 AM – 9:00 PM</b>).
     </p>
     <label style="display:flex;align-items:center;gap:10px;background:#0f172a;padding:12px;border-radius:10px;border:1px solid #334155;cursor:pointer;margin-bottom:16px;text-align:left;color:#f8fafc;font-size:0.85rem;">
       <input type="checkbox" id="agreeGpsCheck" style="width:20px;height:20px;accent-color:#10b981;" />
-      <span>✔ I confirm & enable continuous background GPS tracking</span>
+      <span>✔ I confirm & enable background GPS tracking</span>
     </label>
     <button onclick="confirmMandatorySetup()" style="width:100%;padding:14px;background:#10b981;color:#fff;border:none;border-radius:10px;font-weight:800;font-size:0.95rem;cursor:pointer;">
       ✅ OK & ACTIVATE GPS NOW
     </button>
   </div>
 </div>
-
-  
 <div id="offlineBanner" class="offline-banner">📡 Offline Mode: Saving locally & will auto-sync when online!</div>
 <header>
   <h1>🚘 Parking Location <span class="badge" id="netBadge">FAST LIVE</span></h1>
@@ -99,7 +96,7 @@
 <div class="container">
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('trip', this)">▶️ Pickup</button>
-    <button class="tab-btn" onclick="switchTab('park', this)">⏹️ Park</button>
+    <button class="tab-btn" onclick="switchTab('park', this)">⏹️ Drop Off</button>
     <button class="tab-btn" onclick="switchTab('find', this)">🔍 Find</button>
     <button class="tab-btn" onclick="switchTab('history', this)">📜 30-Day</button>
     <button class="tab-btn" onclick="switchTab('manager', this)">🛡️ Manager</button>
@@ -107,7 +104,7 @@
 
   <div id="tab-trip" class="tab-content active">
     <div class="card">
-      <h3 style="margin-bottom:12px;font-size:1rem;color:var(--warning);">▶️ Pickup Location (Start Out Timer)</h3>
+      <h3 style="margin-bottom:12px;font-size:1rem;color:var(--warning);">▶️ Vehicle Pickup (Start Trip Timer)</h3>
       <div class="form-group">
         <label>Vehicle Number *</label>
         <input type="text" id="tripVehicleNo" placeholder="e.g. AUH-12345" autocomplete="off" />
@@ -134,8 +131,8 @@
       </div>
 
       <div class="form-group">
-        <label>Driver Name / ID *</label>
-        <input type="text" id="tripDriverName" placeholder="Enter Driver Name" onchange="saveDriverLocal(this.value)" />
+        <label>Driver / Captain Name *</label>
+        <input type="text" id="tripDriverName" placeholder="Enter Name" onchange="saveDriverLocal(this.value)" />
       </div>
       <button id="startTripBtn" class="btn btn-warning" onclick="startVehicleTrip()">▶️ START PICKUP TIMER</button>
     </div>
@@ -147,6 +144,7 @@
   </div>
   <div id="tab-park" class="tab-content">
     <div class="card">
+      <h3 style="margin-bottom:12px;font-size:1rem;color:var(--success);">⏹️ Vehicle Drop Off (Stop Timer & Save)</h3>
       <div class="form-row">
         <div class="form-group">
           <label>Vehicle Number *</label>
@@ -159,10 +157,10 @@
       </div>
 
       <div class="form-group">
-        <label>Park Location (Select with Tick) *</label>
+        <label>Drop Off Location (Select with Tick) *</label>
         <div class="custom-select">
           <div class="select-trigger" onclick="toggleDropdown('parkOptions')">
-            <span id="selectedParkText">-- Select Park Location --</span>
+            <span id="selectedParkText">-- Select Drop Off Location --</span>
             <span>▼</span>
           </div>
           <div class="select-options" id="parkOptions">
@@ -179,12 +177,12 @@
       </div>
 
       <div class="form-group">
-        <label>Driver Name / ID *</label>
-        <input type="text" id="staffName" placeholder="Enter Driver Name" onchange="saveDriverLocal(this.value)" />
+        <label>Driver / Captain Name *</label>
+        <input type="text" id="staffName" placeholder="Enter Name" onchange="saveDriverLocal(this.value)" />
       </div>
 
       <div class="form-group">
-        <label>Live GPS Accuracy (100% Exact Spot)</label>
+        <label>Live GPS Accuracy (Auto-Detects Zone & KM)</label>
         <div class="gps-box">
           <span id="gpsStatus" class="gps-wait">📡 Acquiring high-accuracy GPS...</span>
           <button type="button" onclick="getExactGPS(false)" style="background:var(--primary);border:none;color:#fff;padding:5px 10px;border-radius:6px;font-size:0.75rem;cursor:pointer;">Re-lock</button>
@@ -192,7 +190,7 @@
       </div>
 
       <div class="form-group">
-        <label>Take Parking Photo (Camera) *</label>
+        <label>Take Drop Off Photo (Camera) *</label>
         <div class="camera-box" onclick="document.getElementById('cameraInput').click()">
           <div>📷 Tap to Capture Vehicle Photo</div>
           <small style="color:var(--muted);">Ultra-fast ~18KB compression • Works offline too</small>
@@ -200,7 +198,7 @@
           <img id="previewImg" alt="Preview" />
         </div>
       </div>
-      <button id="submitBtn" class="btn btn-success" onclick="saveParkingData()">⏹️ STOP & SAVE PARK LOCATION</button>
+      <button id="submitBtn" class="btn btn-success" onclick="saveParkingData()">⏹️ STOP & SAVE VEHICLE DROP OFF</button>
     </div>
   </div>
 
@@ -227,8 +225,8 @@
 
   <div id="tab-manager" class="tab-content">
     <div id="mgrLoginBox" class="card">
-      <h3 style="margin-bottom:8px;font-size:1rem;">🛡️ Manager Live Driver GPS Map (8 AM - 9 PM)</h3>
-      <p style="font-size:0.82rem;color:var(--muted);margin-bottom:14px;">Enter Manager Password to view live driver locations & send reports.</p>
+      <h3 style="margin-bottom:8px;font-size:1rem;">🛡️ Manager Live GPS Radar (8 AM - 9 PM)</h3>
+      <p style="font-size:0.82rem;color:var(--muted);margin-bottom:14px;">Enter Manager Password to view live locations & send reports.</p>
       <div class="form-group">
         <input type="password" id="mgrPassInput" placeholder="Enter Manager Password" />
       </div>
@@ -237,7 +235,7 @@
 
     <div id="mgrDashboard" style="display:none;">
       <div class="card">
-        <h4 style="color:var(--warning);margin-bottom:10px;">📧 Instant Email Report (carparklot4@gmail.com)</h4>
+        <h4 style="color:var(--warning);margin-bottom:10px;">📧 Instant Email Report (3 Management Emails)</h4>
         <div class="form-row">
           <button id="emailTodayBtn" class="btn btn-warning" style="padding:10px;font-size:0.82rem;" onclick="triggerEmailReport('today')">📧 Send Today Report Now</button>
           <button id="emailYestBtn" class="btn btn-primary" style="padding:10px;font-size:0.82rem;" onclick="triggerEmailReport('yesterday')">📧 Send Yesterday Report</button>
@@ -246,21 +244,20 @@
 
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <h4 style="color:var(--success);">🗺️ Live Driver Radar (8 AM - 9 PM)</h4>
+          <h4 style="color:var(--success);">🗺️ Live Fleet Radar (8 AM - 9 PM)</h4>
           <button onclick="loadLiveDriverGPS(false)" style="background:var(--primary);border:none;color:#fff;padding:5px 10px;border-radius:6px;font-size:0.75rem;cursor:pointer;">↻ Refresh Map</button>
         </div>
         <div id="liveMap"></div>
-        <div id="liveDriversList"><div class="loader">Loading live driver GPS...</div></div>
+        <div id="liveDriversList"><div class="loader">Loading live GPS...</div></div>
       </div>
 
       <div class="card" style="border-color:var(--danger);">
         <h4 style="color:var(--danger);margin-bottom:8px;">⚠️ Admin Handover Data Reset</h4>
-        <button id="clearActiveBtn" class="btn btn-warning" style="margin-top:10px;" onclick="clearActiveRadarOnly()">🧹 Clear Active Driver List & Logout Device</button>
-
         <div class="form-group">
           <input type="password" id="adminPass" placeholder="Enter Admin Password" />
         </div>
         <button id="clearBtn" class="btn btn-danger" onclick="clearAllTestData()">🗑️ Clear All Test Data</button>
+        <button id="clearActiveBtn" class="btn btn-warning" style="margin-top:10px;" onclick="clearActiveRadarOnly()">🧹 Clear Active List & Logout Device</button>
       </div>
     </div>
   </div>
@@ -295,6 +292,20 @@
   let lastPingCoords = null;
   let stationarySince = Date.now();
   let mgrAutoTimer = null;
+
+  function confirmMandatorySetup() {
+    if (!document.getElementById("agreeGpsCheck").checked) {
+      return alert("Please tick the checkbox first!");
+    }
+    localStorage.setItem("fleet_gps_agreed", "true");
+    document.getElementById("permSetupModal").style.display = "none";
+    getExactGPS(false);
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      navigator.mediaDevices.getUserMedia({ video: true }).then(function(s) {
+        s.getTracks().forEach(function(t) { t.stop(); });
+      }).catch(function() {});
+    }
+  }
 
   function calcMeters(lat1, lon1, lat2, lon2) {
     const R = 6371000;
@@ -394,21 +405,7 @@
       document.getElementById("selectedParkText").innerText = "✔ " + val;
     }
   }
-    function confirmMandatorySetup() {
-    if (!document.getElementById("agreeGpsCheck").checked) {
-      return alert("Please tick the checkbox first!");
-    }
-    localStorage.setItem("fleet_gps_agreed", "true");
-    document.getElementById("permSetupModal").style.display = "none";
-    getExactGPS(false);
-    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-      navigator.mediaDevices.getUserMedia({ video: true }).then(function(s) {
-        s.getTracks().forEach(function(t) { t.stop(); });
-      }).catch(function() {});
-    }
-  }
-
-    function getExactGPS(silentPing) {
+  function getExactGPS(silentPing) {
     const statusEl = document.getElementById("gpsStatus");
     if (!silentPing && statusEl) {
       statusEl.className = "gps-wait";
@@ -475,14 +472,13 @@
     );
   }
 
-
   async function startVehicleTrip() {
     const vNo = document.getElementById("tripVehicleNo").value.trim().toUpperCase();
     const driver = document.getElementById("tripDriverName").value.trim().toUpperCase();
 
     if (!vNo) return alert("Please enter Vehicle Number!");
     if (!selectedPickup) return alert("Please select Pickup Location!");
-    if (!driver) return alert("Please enter Driver Name!");
+    if (!driver) return alert("Please enter Driver / Captain Name!");
     saveDriverLocal(driver);
 
     const payload = {
@@ -544,7 +540,7 @@
       return;
     }
     box.innerHTML = trips.map(function(t) {
-      return '<div class="trip-pill"><div><b>' + t.Vehicle_No + '</b> (From: ' + t.Start_From + ')<br><small>Driver: ' + t.Driver_Name + ' • Out: ' + formatCleanDate(t.Start_Time) + '</small></div><button onclick="quickFillEnd(\'' + t.Vehicle_No + '\')" style="background:var(--warning);color:#000;border:none;padding:6px 10px;border-radius:6px;font-weight:700;cursor:pointer;">Park Now ➔</button></div>';
+      return '<div class="trip-pill"><div><b>' + t.Vehicle_No + '</b> (From: ' + t.Start_From + ')<br><small>Captain: ' + t.Driver_Name + ' • Out: ' + formatCleanDate(t.Start_Time) + '</small></div><button onclick="quickFillEnd(\'' + t.Vehicle_No + '\')" style="background:var(--warning);color:#000;border:none;padding:6px 10px;border-radius:6px;font-weight:700;cursor:pointer;">Drop Off ➔</button></div>';
     }).join("");
   }
 
@@ -591,8 +587,8 @@
 
     if (!vehicleNo) return alert("Please enter Vehicle Number!");
     if (!locCode) return alert("Please enter Location Code!");
-    if (!selectedPark) return alert("Please select Park Location!");
-    if (!driver) return alert("Please enter Driver Name!");
+    if (!selectedPark) return alert("Please select Drop Off Location!");
+    if (!driver) return alert("Please enter Driver / Captain Name!");
     if (!currentCoords) return alert("Waiting for GPS lock. Tap 'Re-lock'!");
     if (!compressedBase64) return alert("Please capture vehicle photo!");
 
@@ -616,7 +612,7 @@
 
     const btn = document.getElementById("submitBtn");
     btn.disabled = true;
-    btn.innerText = "⏳ Saving Fast...";
+    btn.innerText = "⏳ Saving Drop Off...";
 
     try {
       const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
@@ -634,7 +630,7 @@
       resetParkForm();
     } finally {
       btn.disabled = false;
-      btn.innerText = "⏹️ STOP & SAVE PARK LOCATION";
+      btn.innerText = "⏹️ STOP & SAVE VEHICLE DROP OFF";
     }
   }
 
@@ -727,7 +723,7 @@
 
       const list = document.getElementById("liveDriversList");
       if (!data.length) {
-        list.innerHTML = "<div class='loader'>No active driver GPS pings recorded between 8 AM - 9 PM today.</div>";
+        list.innerHTML = "<div class='loader'>No active GPS pings recorded between 8 AM - 9 PM today.</div>";
         return;
       }
 
@@ -782,14 +778,19 @@
 
     if (!filtered.length) return alert("No vehicle movements found for " + targetYMD);
 
-    let csv = "Pickup to Park Location,Vehicle Number,Driver Name,Start Time,End Time,Trip Time (hrs & mm),Total Day Time (Driver)\n";
+    let csv = "Pickup Location,Drop Off Location,Vehicle Number,Driver Name,Start Date & Time,End Date & Time,Trip Time (hrs & mm),Total Day Time (Driver),Pickup Location - GPS Zone Name,Drop Off Location - GPS Zone Name,Run KM\n";
     filtered.forEach(function(r) {
       const drv = (r.Driver || "UNKNOWN").toString();
+      const pickupLoc = (r.Pickup_Loc || "-").toString();
+      const dropOffLoc = (r.DropOff_Loc || r.Parked_By || "-").toString();
       const tripTime = formatHrsAndMm(r.Duration_Mins);
       const dayTime = formatHrsAndMm(driverTotals[drv]);
       const startClean = (r.Start_Time && r.Start_Time !== "-") ? formatCleanDate(r.Start_Time) : "-";
       const endClean = formatCleanDate(r.Date_Time);
-      csv += '"' + (r.Route || r.Parked_By) + '","' + r.Vehicle_No + '","' + drv + '","' + startClean + '","' + endClean + '","' + tripTime + '","' + dayTime + '"\n';
+      const pZone = (r.Pickup_Zone || "-").toString();
+      const dZone = (r.DropOff_Zone || "-").toString();
+      const runKm = (r.Run_KM || "0.00 km").toString();
+      csv += '"' + pickupLoc + '","' + dropOffLoc + '","' + r.Vehicle_No + '","' + drv + '","' + startClean + '","' + endClean + '","' + tripTime + '","' + dayTime + '","' + pZone + '","' + dZone + '","' + runKm + '"\n';
     });
 
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
@@ -798,10 +799,11 @@
     a.download = "vehicle_parking_time_table_" + targetYMD + ".csv";
     a.click();
   }
+
   async function clearActiveRadarOnly() {
     const pass = document.getElementById("adminPass").value.trim();
     if (!pass) return alert("Please enter Admin Password!");
-    if (!confirm("Clear Active Driver Radar & logout this device for handover?")) return;
+    if (!confirm("Clear Active Radar & logout this device for handover?")) return;
     const btn = document.getElementById("clearActiveBtn");
     btn.disabled = true;
     btn.innerText = "⏳ Clearing Active List...";
@@ -819,14 +821,14 @@
       }
     } catch (e) { alert("Network error!"); } finally {
       btn.disabled = false;
-      btn.innerText = "🧹 Clear Active Driver List & Logout Device";
+      btn.innerText = "🧹 Clear Active List & Logout Device";
     }
   }
 
   async function clearAllTestData() {
     const pass = document.getElementById("adminPass").value.trim();
     if (!pass) return alert("Please enter Admin Password!");
-    if (!confirm("⚠️ Permanently delete ALL test records & logout this device for handover?")) return;
+    if (!confirm("⚠️ Permanently delete ALL test records & logout this device?")) return;
     const btn = document.getElementById("clearBtn");
     btn.disabled = true;
     btn.innerText = "⏳ Clearing All Data...";
@@ -850,11 +852,10 @@
     }
   }
 
-  
   function formatCleanDate(dt) {
     if (!dt) return "";
     const d = new Date(dt);
-    return isNaN(d.getTime()) ? dt : d.toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: true });
+    return isNaN(d.getTime()) ? dt : d.toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: true });
   }
 
   function buildNavUrl(lat, lng) {
@@ -916,7 +917,7 @@
     Promise.all([loadActiveTrips(), loadCurrentVehicles()]);
   }
 
-   window.onload = function() {
+  window.onload = function() {
     if (!localStorage.getItem("fleet_gps_agreed")) {
       document.getElementById("permSetupModal").style.display = "flex";
     }
@@ -932,4 +933,3 @@
 </script>
 </body>
 </html>
-
