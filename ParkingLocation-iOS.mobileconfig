@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://apple.com">
+<plist version="1.0">
+<dict>
+    <key>PayloadContent</key>
+    <array>
+        <dict>
+            <key>FullScreen</key>
+            <true/>
+            <key>IsRemovable</key>
+            <true/>
+            <key>Label</key>
+            <string>Parking Location</string>
+            <key>PayloadDescription</key>
+            <string>Installs Parking Location PRO Web App on iPhone Home Screen</string>
+            <key>PayloadDisplayName</key>
+            <string>Parking Location Web Clip</string>
+            <key>PayloadIdentifier</key>
+            <string>com.aaagroup.parkinglocation.webclip</string>
+            <key>PayloadType</key>
+            <string>com.apple.webClip.managed</string>
+            <key>PayloadUUID</key>
+            <string>A1B2C3D4-E5F6-4789-9012-3456789ABCDE</string>
+            <key>PayloadVersion</key>
+            <integer>1</integer>
+            <key>Precomposed</key>
+            <true/>
+            <key>URL</key>
+            <string>https://github.io</string>
+        </dict>
+    </array>
+    <key>PayloadDescription</key>
+    <string>Official Fleet Parking Location Tracker for iPhone (iOS)</string>
+    <key>PayloadDisplayName</key>
+    <string>Parking Location PRO</string>
+    <key>PayloadIdentifier</key>
+    <string>com.aaagroup.parkinglocation.profile</string>
+    <key>PayloadOrganization</key>
+    <string>AAA Group / Thrifty Fleet</string>
+    <key>PayloadRemovalDisallowed</key>
+    <false/>
+    <key>PayloadType</key>
+    <string>Configuration</string>
+    <key>PayloadUUID</key>
+    <string>F9E8D7C6-B5A4-4321-8765-43210FEDCBA9</string>
+    <key>PayloadVersion</key>
+    <integer>1</integer>
+</dict>
+</plist>
