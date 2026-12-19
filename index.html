@@ -37,8 +37,8 @@
     input:focus { border-color: var(--primary); }
     .custom-select { position: relative; }
     .select-trigger { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: #0f172a; color: #fff; font-size: 0.95rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
-    .select-options { display: none; position: absolute; top: 105%; left: 0; right: 0; background: #1e293b; border: 1px solid var(--primary); border-radius: 10px; z-index: 500; max-height: 280px; overflow-y: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.6); }
-    .select-option { padding: 11px 14px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+    .select-options { display: none; position: absolute; top: 105%; left: 0; right: 0; background: #1e293b; border: 1px solid var(--primary); border-radius: 10px; z-index: 500; max-height: 260px; overflow-y: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.6); }
+    .select-option { padding: 10px 14px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
     .select-option:hover { background: #334155; }
     .select-option.selected { background: rgba(59, 130, 246, 0.25); color: #60a5fa; font-weight: 700; }
     .btn { width: 100%; padding: 13px; border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.15s; }
@@ -102,13 +102,25 @@
     <button class="tab-btn" onclick="switchTab('manager', this)">🛡️ Manager</button>
   </div>
 
+  <!-- TAB 1: VEHICLE PICKUP -->
   <div id="tab-trip" class="tab-content active">
     <div class="card">
       <h3 style="margin-bottom:12px;font-size:1rem;color:var(--warning);">▶️ Vehicle Pickup (Start Trip Timer)</h3>
-      <div class="form-group">
-              <label>Vehicle Register Number *</label>
-        <input type="text" id="tripVehicleNo" placeholder="e.g. AUH-12345" autocomplete="off" oninput="this.value=this.value.replace(/[^a-zA-Z0-9-]/g,'').toUpperCase()" />
-  
+      <div class="form-row">
+        <div class="form-group">
+          <label>Vehicle Register Number *</label>
+          <input type="text" id="tripVehicleNo" placeholder="E.G. AUH-12345" autocomplete="off" oninput="this.value=this.value.replace(/[^a-zA-Z0-9-]/g,'').toUpperCase()" />
+        </div>
+        <div class="form-group">
+          <label>Location Code / Bay *</label>
+          <div class="custom-select">
+            <div class="select-trigger" onclick="toggleDropdown('pickupCodeOptions')">
+              <span id="selectedPickupCodeText">-- Select Code --</span>
+              <span>▼</span>
+            </div>
+            <div class="select-options" id="pickupCodeOptions"></div>
+          </div>
+        </div>
       </div>
 
       <div class="form-group">
@@ -143,18 +155,24 @@
       <div id="activeTripsList"><div class="loader">Loading active trips...</div></div>
     </div>
   </div>
+  <!-- TAB 2: VEHICLE DROP OFF -->
   <div id="tab-park" class="tab-content">
     <div class="card">
       <h3 style="margin-bottom:12px;font-size:1rem;color:var(--success);">⏹️ Vehicle Drop Off (Stop Timer & Save)</h3>
       <div class="form-row">
         <div class="form-group">
-                    <label>Vehicle Register Number *</label>
-          <input type="text" id="vehicleNo" placeholder="e.g. AUH-12345" autocomplete="off" oninput="this.value=this.value.replace(/[^a-zA-Z0-9-]/g,'').toUpperCase()" />
-
+          <label>Vehicle Register Number *</label>
+          <input type="text" id="vehicleNo" placeholder="E.G. AUH-12345" autocomplete="off" oninput="this.value=this.value.replace(/[^a-zA-Z0-9-]/g,'').toUpperCase()" />
         </div>
         <div class="form-group">
           <label>Location Code / Bay *</label>
-          <input type="text" id="locationCode" placeholder="e.g. WEB / YARD-A" autocomplete="off" />
+          <div class="custom-select">
+            <div class="select-trigger" onclick="toggleDropdown('dropOffCodeOptions')">
+              <span id="selectedDropOffCodeText">-- Select Code --</span>
+              <span>▼</span>
+            </div>
+            <div class="select-options" id="dropOffCodeOptions"></div>
+          </div>
         </div>
       </div>
 
@@ -207,8 +225,7 @@
   <div id="tab-find" class="tab-content">
     <div class="search-bar">
       <span class="search-icon">🔍</span>
-            <input type="text" id="searchCurrent" placeholder="Search by Vehicle Register Number only..." oninput="this.value=this.value.replace(/[^a-zA-Z0-9-]/g,'').toUpperCase(); filterCurrent()" />
-
+      <input type="text" id="searchCurrent" placeholder="Search by Vehicle Register Number only..." oninput="this.value=this.value.replace(/[^a-zA-Z0-9-]/g,'').toUpperCase(); filterCurrent()" />
     </div>
     <div id="currentCount" style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;"></div>
     <div id="currentList"><div class="loader">Loading latest vehicle locations...</div></div>
@@ -283,10 +300,19 @@
 
   const API_URL = "https://script.google." + "com/macros/s/AKfycbybiisdxzg555rhLor-XYiNS5I2-xVr1NAT3alwI1-bMBlpJkPHjgkYIcJ2fl_I4Jrx5Q/exec";
 
+  const LOCATION_CODES = [
+    "AFW", "ALS", "SUZ", "AAR", "HAB", "AMW", "JAM", "GAW", "JUM", "CAW",
+    "TAR", "ART", "PRE", "MUR", "OBY", "BSK", "AWA", "KHW", "EXT", "RAF",
+    "SMA", "AAL", "MOP", "YAS", "AA1", "FMH", "DXA", "CPD", "AAM", "HUB",
+    "MUS", "RWM", "BOT", "THR", "KLM", "ALW", "AD3", "CPY"
+  ];
+
   let currentCoords = null;
   let compressedBase64 = "";
   let selectedPickup = "";
+  let selectedPickupCode = "";
   let selectedPark = "";
+  let selectedDropOffCode = "";
   let allCurrentVehicles = JSON.parse(localStorage.getItem("cache_current_vehicles") || "[]");
   let allHistoryRecords = JSON.parse(localStorage.getItem("cache_history_records") || "[]");
   let savedMgrPass = "";
@@ -295,6 +321,17 @@
   let lastPingCoords = null;
   let stationarySince = Date.now();
   let mgrAutoTimer = null;
+
+  function populateCodeDropdowns() {
+    const pickupBox = document.getElementById("pickupCodeOptions");
+    const dropOffBox = document.getElementById("dropOffCodeOptions");
+    pickupBox.innerHTML = LOCATION_CODES.map(function(code) {
+      return '<div class="select-option" onclick="selectOption(\'pickupCode\', \'' + code + '\', this)"><span>' + code + '</span><span class="tick"></span></div>';
+    }).join("");
+    dropOffBox.innerHTML = LOCATION_CODES.map(function(code) {
+      return '<div class="select-option" onclick="selectOption(\'dropOffCode\', \'' + code + '\', this)"><span>' + code + '</span><span class="tick"></span></div>';
+    }).join("");
+  }
 
   function confirmMandatorySetup() {
     if (!document.getElementById("agreeGpsCheck").checked) {
@@ -403,9 +440,15 @@
     if (type === "pickup") {
       selectedPickup = val;
       document.getElementById("selectedPickupText").innerText = "✔ " + val;
-    } else {
+    } else if (type === "pickupCode") {
+      selectedPickupCode = val;
+      document.getElementById("selectedPickupCodeText").innerText = "✔ " + val;
+    } else if (type === "park") {
       selectedPark = val;
       document.getElementById("selectedParkText").innerText = "✔ " + val;
+    } else if (type === "dropOffCode") {
+      selectedDropOffCode = val;
+      document.getElementById("selectedDropOffCodeText").innerText = "✔ " + val;
     }
   }
   function getExactGPS(silentPing) {
@@ -479,7 +522,8 @@
     const vNo = document.getElementById("tripVehicleNo").value.trim().toUpperCase();
     const driver = document.getElementById("tripDriverName").value.trim().toUpperCase();
 
-    if (!vNo) return alert("Please enter Vehicle Number!");
+    if (!vNo) return alert("Please enter Vehicle Register Number!");
+    if (!selectedPickupCode) return alert("Please select Location Code / Bay!");
     if (!selectedPickup) return alert("Please select Pickup Location!");
     if (!driver) return alert("Please enter Driver / Captain Name!");
     saveDriverLocal(driver);
@@ -487,7 +531,7 @@
     const payload = {
       action: "start_trip",
       vehicleNo: vNo,
-      startFrom: selectedPickup,
+      startFrom: selectedPickup + " (" + selectedPickupCode + ")",
       driver: driver,
       lat: currentCoords ? currentCoords.lat : "",
       lng: currentCoords ? currentCoords.lng : ""
@@ -567,7 +611,7 @@
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
         const nowStr = new Date().toLocaleString();
-        const locCode = document.getElementById("locationCode").value.trim().toUpperCase() || "N/A";
+        const locCode = selectedDropOffCode || "N/A";
         ctx.fillStyle = "rgba(0,0,0,0.78)";
         ctx.fillRect(0, canvas.height - 26, canvas.width, 26);
         ctx.fillStyle = "#00ff88";
@@ -585,11 +629,11 @@
   }
   async function saveParkingData() {
     const vehicleNo = document.getElementById("vehicleNo").value.trim().toUpperCase();
-    const locCode = document.getElementById("locationCode").value.trim().toUpperCase();
+    const locCode = selectedDropOffCode;
     const driver = document.getElementById("staffName").value.trim().toUpperCase();
 
-    if (!vehicleNo) return alert("Please enter Vehicle Number!");
-    if (!locCode) return alert("Please enter Location Code!");
+    if (!vehicleNo) return alert("Please enter Vehicle Register Number!");
+    if (!locCode) return alert("Please select Location Code / Bay!");
     if (!selectedPark) return alert("Please select Drop Off Location!");
     if (!driver) return alert("Please enter Driver / Captain Name!");
     if (!currentCoords) return alert("Waiting for GPS lock. Tap 'Re-lock'!");
@@ -639,7 +683,6 @@
 
   function resetParkForm() {
     document.getElementById("vehicleNo").value = "";
-    document.getElementById("locationCode").value = "";
     document.getElementById("previewImg").style.display = "none";
     document.getElementById("cameraInput").value = "";
     compressedBase64 = "";
@@ -687,7 +730,6 @@
       btn.innerText = origText;
     }
   }
-
   function unlockManagerTab() {
     const pass = document.getElementById("mgrPassInput").value.trim();
     if (!pass) return alert("Enter Manager Password!");
@@ -755,6 +797,7 @@
       if (!isAutoRefresh) alert("Failed to load live GPS!");
     }
   }
+
   function getLocalDateYMD(dtInput) {
     const d = dtInput ? new Date(dtInput) : new Date();
     if (isNaN(d.getTime())) return "";
@@ -802,7 +845,6 @@
     a.download = "vehicle_parking_time_table_" + targetYMD + ".csv";
     a.click();
   }
-
   async function clearActiveRadarOnly() {
     const pass = document.getElementById("adminPass").value.trim();
     if (!pass) return alert("Please enter Admin Password!");
@@ -893,14 +935,13 @@
     }).join("");
   }
 
-    function filterCurrent() {
+  function filterCurrent() {
     const q = document.getElementById("searchCurrent").value.replace(/[^A-Z0-9]/gi, "").toUpperCase();
     renderVehicles(allCurrentVehicles.filter(function(v) {
       const vClean = (v.Vehicle_No || "").toString().replace(/[^A-Z0-9]/gi, "").toUpperCase();
       return vClean.includes(q);
     }), "currentList", "currentCount");
   }
-
 
   function filterHistory() {
     const q = document.getElementById("searchHistory").value.toUpperCase();
@@ -925,6 +966,7 @@
   }
 
   window.onload = function() {
+    populateCodeDropdowns();
     if (!localStorage.getItem("fleet_gps_agreed")) {
       document.getElementById("permSetupModal").style.display = "flex";
     }
