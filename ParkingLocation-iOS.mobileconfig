@@ -25,8 +25,9 @@
             <integer>1</integer>
             <key>Precomposed</key>
             <true/>
-            <key>URL</key>
-            <string>https://github.io</string>
+      <key>URL</key>
+      <string>https://parking-location-tracker.github.io/fleet-park-pro/</string>
+        
         </dict>
     </array>
     <key>PayloadDescription</key>
